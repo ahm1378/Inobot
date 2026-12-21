@@ -10,6 +10,9 @@ const categories = {
   fact: 'یادداشت عمومی',
   standing_rule: 'قانون دائمی',
   preference: 'ترجیح شخصی',
+  decision: 'تصمیم ثبت‌شده',
+  commitment: 'تعهد و وعده',
+  habit: 'عادت کاری',
   project: 'پروژه',
   person: 'شخص',
   deadline: 'ضرب‌الاجل',
@@ -188,6 +191,8 @@ export function Memory({ api, notify, refresh }) {
   const [facts, setFacts] = useState([])
   const [preferences, setPreferences] = useState(null)
   const [experience,setExperience] = useState(null)
+  const [learnedPatterns, setLearnedPatterns] = useState([])
+  const [editingPattern, setEditingPattern] = useState(null)
   const [trust, setTrust] = useState(null)
   const [originDraft, setOriginDraft] = useState('')
   async function updateTrust(patch){
@@ -219,7 +224,7 @@ export function Memory({ api, notify, refresh }) {
     const timer = setTimeout(async () => {
       try {
         const result = await api('/api/memory?q=' + encodeURIComponent(search) + (expired ? '&expired=1' : standingOnly ? '&standing=1' : ''))
-        if (current) {setFacts(result.facts);setPreferences(result.preferences);setExperience(result.experience);if(result.trust)setTrust(result.trust)}
+        if (current) {setFacts(result.facts);setPreferences(result.preferences);setExperience(result.experience);setLearnedPatterns(result.learnedPatterns||[]);if(result.trust)setTrust(result.trust)}
       } catch (e) {
         if (current) setError(e.message)
       } finally {
@@ -294,6 +299,31 @@ export function Memory({ api, notify, refresh }) {
       {experience.enabled&&<>
         <small>{experience.runs.toLocaleString('fa-IR')} اجرای موفق · {experience.recoveries.toLocaleString('fa-IR')} بار رفع خطا</small>
         {experience.lessons?.map((lesson,index)=><small key={index}>{lesson}</small>)}
+        {learnedPatterns.length>0&&<div className="stack" style={{marginTop:6}}>
+          <small><strong>الگوهای یادگرفته‌شده و قابل‌ویرایش</strong></small>
+          {learnedPatterns.map(pat=><div key={pat.id} className="row" style={{flexWrap:'wrap',gap:6,alignItems:'center'}}>
+            {editingPattern?.id===pat.id
+              ?<><input dir="auto" className="fill" value={editingPattern.title} maxLength={160} onChange={e=>setEditingPattern({...editingPattern,title:e.target.value})}/>
+                <button type="button" disabled={busy||!editingPattern.title.trim()} onClick={async()=>{
+                  setBusy(true)
+                  try{await api('/api/experience/pattern',{id:pat.id,title:editingPattern.title});setEditingPattern(null);reload()}
+                  catch(e){notify(e.message)}finally{setBusy(false)}
+                }}>ذخیره</button>
+                <button type="button" disabled={busy} onClick={()=>setEditingPattern(null)}>لغو</button></>
+              :<><span className="fill"><bdi>{pat.title}</bdi> <small className="muted">({pat.domain} · {pat.status==='active'?'فعال':pat.status==='quarantined'?'قرنطینه به علت خطا':'غیرفعال'}{pat.sourceTurn?' · منشأ: گفت‌وگو':''})</small></span>
+                <button type="button" disabled={busy} onClick={()=>setEditingPattern({id:pat.id,title:pat.title})}>ویرایش</button>
+                <button type="button" disabled={busy} onClick={async()=>{
+                  setBusy(true)
+                  try{await api('/api/experience/pattern',{id:pat.id,disabled:pat.status==='active'});reload()}
+                  catch(e){notify(e.message)}finally{setBusy(false)}
+                }}>{pat.status==='active'?'خاموش کردن':'فعال کردن'}</button>
+                <button type="button" className="danger" disabled={busy} onClick={async()=>{
+                  setBusy(true)
+                  try{await api('/api/experience/pattern',{id:pat.id,delete:true});reload()}
+                  catch(e){notify(e.message)}finally{setBusy(false)}
+                }}>حذف</button></>}
+          </div>)}
+        </div>}
         {experience.count>0&&<button type="button" disabled={busy} onClick={()=>changeExperience(true)}>پاک کردن تجربه‌ها</button>}
       </>}
     </div>}

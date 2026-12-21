@@ -1,0 +1,27 @@
+{"id":"P01","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"PURCHASE_ADVICE","sample":"کاربرد اصلی (تکلیف و وب، کلاس تصویری یا بازی)، سقف بودجهٔ تقریبی (یا اگر عدد مشخصی مدنظرت نیست بگو) و اینکه فقط نو می‌خواهی یا کارکردهٔ "}
+{"id":"P02","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P03","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"PURCHASE_ADVICE","sample":"کاربرد اصلی (تکلیف و وب، کلاس تصویری یا بازی)، سقف بودجهٔ تقریبی (یا اگر عدد مشخصی مدنظرت نیست بگو) و اینکه فقط نو می‌خواهی یا کارکردهٔ "}
+{"id":"P04","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"PURCHASE_ADVICE","sample":"کاربرد اصلی (تکلیف و وب، کلاس تصویری یا بازی)، سقف بودجهٔ تقریبی (یا اگر عدد مشخصی مدنظرت نیست بگو) و اینکه فقط نو می‌خواهی یا کارکردهٔ "}
+{"id":"P05","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"PURCHASE_ADVICE","sample":"کاربرد اصلی (تکلیف و وب، کلاس تصویری یا بازی)، سقف بودجهٔ تقریبی (یا اگر عدد مشخصی مدنظرت نیست بگو) و اینکه فقط نو می‌خواهی یا کارکردهٔ "}
+{"id":"P06","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"PURCHASE_ADVICE","sample":"گزینهٔ پیشنهادی: لپ‌تاپ ۱۵٫۶ اینچی خانواده IdeaPad 1 نسخه Full HD (Full HD (1920x1080)) به مبلغ نقدی ۹۳٬۰۰۰٬۰۰۰ تومان"}
+{"id":"P07","modelCalls":0,"status":"done","meta":[],"domain":null,"sample":"هنوز Antigravity روی دستگاهت به همراه وصل نشده. اتصال حساب ابری فعلاً در دسترس نیست.\n\nاین اتصال دسترسی آزاد به ترمینال نمی‌ده. برای راه‌","connection":{"coding":true,"query":"Antigravity","section":"coding"}}
+{"id":"P08","modelCalls":0,"status":"done","meta":[],"domain":null,"sample":"هنوز Antigravity روی دستگاهت به همراه وصل نشده. اتصال حساب ابری فعلاً در دسترس نیست.\n\nاین اتصال دسترسی آزاد به ترمینال نمی‌ده. برای راه‌","connection":{"coding":true,"query":"Antigravity","section":"coding"}}
+{"id":"P09","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P10","modelCalls":0,"status":"done","meta":[],"domain":null,"sample":"این دسترسی هنوز فعال نیست. از «اتصال برنامه‌ها» می‌تونی تنظیمش کنی.","connection":{"query":"جیمیل","section":"connect"}}
+{"id":"P11","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]","connection":null}
+{"id":"P12","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]","parserExecutable":true}
+{"id":"P13","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]","parserExecutable":true}
+{"id":"P14","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]","parserExecutable":false}
+{"id":"P15","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"RIDE","sample":"بررسی ساختاریافته انجام شد؛ شروط و شواهد معتبرند و پیش از هر اقدام بیرونی منتظر تأیید شما می‌مانم."}
+{"id":"P16","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"RIDE","sample":"بررسی ساختاریافته انجام شد؛ شروط و شواهد معتبرند و پیش از هر اقدام بیرونی منتظر تأیید شما می‌مانم."}
+{"id":"P17","modelCalls":0,"status":"done","meta":["goalId","revision","accepted","isSideAnswer","nextCard"],"domain":null,"sample":"مترمست شرکتت رو از کجا باز می‌کنی؟ می‌تونی لینک یکی از کانال‌ها رو بذاری یا همون پنجره رو نشونم بدی."}
+{"id":"P18","modelCalls":0,"status":"done","meta":["goalId","revision","accepted","isSideAnswer","nextCard"],"domain":null,"sample":"مترمست شرکتت رو از کجا باز می‌کنی؟ می‌تونی لینک یکی از کانال‌ها رو بذاری یا همون پنجره رو نشونم بدی."}
+{"id":"P19","modelCalls":0,"status":"done","meta":["campaignId","brandId","revision","extractorUsed","isSideAnswer","replayed","outputFa"],"domain":null,"sample":"بستهٔ محتوای «برند شخصی من» ساخته و بازبینی فنی شد (۱ خروجی آمادهٔ مشاهده و دانلود؛ ساعت رویداد 19:00). هیچ موردی در بیرون منتشر یا ارسا"}
+{"id":"P20","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P21","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P22","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P23","modelCalls":1,"status":"done","meta":[],"domain":null,"sample":"[stub]"}
+{"id":"P24","modelCalls":0,"status":"done","meta":["dailyCaseId","dailyDomain","dailyStatus","dailyRevision","outputFa"],"domain":"CASH","sample":"بررسی ساختاریافته انجام شد؛ شروط و شواهد معتبرند و پیش از هر اقدام بیرونی منتظر تأیید شما می‌مانم."}
+{"id":"E01","a":10,"b":20,"conflictDetected":false}
+{"id":"E02","a":20,"b":10,"conflictDetected":false}
+{"id":"E03","a":10,"b":30,"conflictDetected":true}

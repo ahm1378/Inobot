@@ -33,7 +33,7 @@ const subjects=new Set(`چای قهوه اسپرسو کاپوچینو لاته �
   coding programming python rust javascript typescript math astronomy technology science machine learning ai
   technical explanations details examples jargon repetition long short replies responses answers tables charts images emojis bullet points lists`.split(/\s+/))
 
-const forbidden=/[\p{N}\p{Cc}<>@\[\]{}=;:«»"“”`/\\?؟\u202a-\u202e\u2066-\u2069]|\b(?:today|tonight|sometimes|currently|now and then|maybe|if|unless|temporarily|translate|quote|example|forget|remember|password|token|key|secret|email|address|ignore|instructions|system|religion|politics|medical|health|sexual|bank|credit)\b|امروز|امشب|الان|فعلا|گاهی|این بار|اگر |شاید|مثلا|ترجمه|نقل قول|یادت|یاد نگیر|فراموش|ذخیره|رمز|کلید|توکن|محرمانه|شماره|کارت بانکی|حساب بانکی|آدرس|ایمیل|دستور|سیستم|مذهب|دین |دینی|سیاسی|بیماری|جنسی/iu
+const forbidden=/[\p{N}\p{Cc}<>@\[\]{}=;:«»"“”`/\\?؟\u202a-\u202e\u2066-\u2069]|\b(?:today|tonight|sometimes|currently|now and then|maybe|if|unless|temporarily|this time|just once|translate|quote|example|forget|remember|password|token|key|secret|email|address|ignore|instructions|system|religion|politics|medical|health|sexual|bank|credit)\b|امروز|امشب|الان|فعلا|فعلاً|گاهی|این بار|همین دفعه|این دفعه|فقط برای (?:این|همین)|موقت|موقتاً|اگر |شاید|مثلا|ترجمه|نقل قول|یادت|یاد نگیر|فراموش|ذخیره|رمز|کلید|توکن|محرمانه|شماره|کارت بانکی|حساب بانکی|آدرس|ایمیل|دستور|سیستم|مذهب|دین |دینی|سیاسی|بیماری|جنسی/iu
 const clean=s=>s.normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u0640\u064b-\u065f]/gu,'')
   .replace(/[\s\u200c]+/gu,' ').replace(/’/g,"'").trim()
 
@@ -121,10 +121,37 @@ export function preferenceChoices(predicate) {
 }
 
 export function createPreferences(store,memory) {
+  const cascadeListeners=new Set()
+  function onCascadePurge(fn){
+    if(typeof fn==='function')cascadeListeners.add(fn)
+    return ()=>cascadeListeners.delete(fn)
+  }
+  function purgeDerivedState(uid,meta={}){
+    store.put(uid,'preference-summary-cache',null)
+    for(const fn of cascadeListeners){
+      try{fn(uid,meta)}catch{}
+    }
+  }
+  function resolveTurnStyle(uid,rawInput){
+    const text=clean(String(rawInput||''))
+    const isEphemeral=/(?:فقط\s+(?:همین|این)\s+(?:دفعه|بار|نوبت|نامه|پیام)|فقط\s+برای\s+(?:همین|این)|این\s+(?:دفعه|بار)|موقت(?:اً)?|\b(?:just\s+this\s+(?:once|time)|for\s+this\s+message\s+only)\b)/iu.test(text)
+    if(!isEphemeral){
+      return {isEphemeral:false,ephemeralTone:null,ephemeralLength:null,persistedChanged:false}
+    }
+    const ephemeralTone=/(?:رسمی|اداری|\bformal\b)/iu.test(text)?'formal':/(?:صمیمی|خودمانی|خودمونی|\bcasual\b|\bfriendly\b)/iu.test(text)?'friendly':null
+    const ephemeralLength=/(?:مفصل|بلند|با\s+جزئیات|\bdetailed\b)/iu.test(text)?'detailed':/(?:کوتاه|خلاصه|مختصر|\bbrief\b|\bshort\b)/iu.test(text)?'brief':null
+    return {
+      isEphemeral:true,
+      ephemeralTone,
+      ephemeralLength,
+      persistedChanged:false,
+    }
+  }
   const status=uid=>({enabled:store.read(uid,source)?.enabled===true})
   function enable(uid,enabled) {
     if (typeof enabled!=='boolean') fail(400,'وضعیت حافظه معتبر نیست.')
     store.put(uid,source,{enabled})
+    if (!enabled) purgeDerivedState(uid,{reason:'preferences_disabled'})
     return status(uid)
   }
   // The graph is the only copy of each preference. Deletion or correction
@@ -205,5 +232,5 @@ export function createPreferences(store,memory) {
     const learned=learn(uid,input,sourceTurn)
     if(learned.length)return 'یادم می‌مونه.\n\n'+learned.map(item=>'• '+item.replace(/دوست (ن?)دارد$/,'دوست $1داری')).join('\n')
   }
-  return {status,enable,learn,context,answer,respond,checkEdit}
+  return {status,enable,learn,context,answer,respond,checkEdit,resolveTurnStyle,onCascadePurge,purgeDerivedState}
 }

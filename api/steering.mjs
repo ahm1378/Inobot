@@ -13,6 +13,79 @@ const eligible=s=>s?.pilot?!s.pilot.rank&&!s.pilot.saving:
 const change=input=>'تغییر مسیر از این مرحله به بعد — '+input
 const limit=8
 
+const SINGLE_OCCURRENCE_SKIP_RE =
+  /(?:^|\s)(?:امروز\s+نه|فقط\s+(?:نوبت\s+)?امروز(?:\s+رو)?(?:\s+لغو\s+کن|\s+نفرست|\s+رد\s+کن)?|این\s+(?:یکی|نوبت)\s+رو\s+(?:فعلاً?\s+)?(?:رد\s+کن|نفرست|لغو\s+کن)|فعلاً?\s+امروز\s+(?:نفرست|بگذر)|\bskip\s+today(?:'s)?\b)(?:$|\s|[،.؟!])/iu
+
+const SERIES_CANCEL_RE =
+  /(?:^|\s)(?:کلاً?\s+(?:لغو|متوقف|حذف)\s+کن|دیگه\s+(?:هیچ[\s‌]?وقت|اصلاً?|خبر\s+نده)|همه\s+تکرارها\s+رو\s+لغو|\bcancel\s+(?:all|series)\b)(?:$|\s|[،.؟!])/iu
+
+/**
+ * Classifies a steering / modification message so `"امروز نه"` skips ONLY today's occurrence
+ * instead of wiping out all future recurring reminders/routines (`T029`, `D08`).
+ */
+export function classifySteeringScope(rawInput) {
+  const text = String(rawInput || '').trim()
+  if (SINGLE_OCCURRENCE_SKIP_RE.test(text) && !SERIES_CANCEL_RE.test(text)) {
+    return {
+      scope: 'single_occurrence_skip',
+      keepRecurringSeriesActive: true,
+      invalidatePendingExternalSend: true,
+    }
+  }
+  if (SERIES_CANCEL_RE.test(text)) {
+    return {
+      scope: 'cancel_entire_series',
+      keepRecurringSeriesActive: false,
+      invalidatePendingExternalSend: true,
+    }
+  }
+  const touchesDestination = /(?:روی\s+(?:مک|سرور)|به\s+جای|مقصد|کانال|گیرنده)/u.test(text)
+  const touchesOutputOnly = /(?:کوتاه[\s‌]?تر|رسمی[\s‌]?تر|جدول|خلاصه[\s‌]?تر|فهرست[\s‌]?وار)/u.test(text) && !touchesDestination
+  return {
+    scope: touchesOutputOnly ? 'format_only_patch' : 'task_revision_patch',
+    keepRecurringSeriesActive: true,
+    invalidateApprovals: touchesOutputOnly ? 'outbound_only' : 'all_unexecuted',
+  }
+}
+
+export function applyScopedRecurringSteer(
+  store,
+  { uid, seriesKind = 'routine', seriesId, input, occurrenceKey = null, now = Date.now },
+) {
+  if (!uid || !seriesId) fail(400, 'شناسهٔ برنامهٔ دوره‌ای مشخص نیست.')
+  const parsed = classifySteeringScope(input)
+  const dayKey = occurrenceKey || new Date(now()).toISOString().slice(0, 10)
+  const skipStoreKey = `recurring-skips:${seriesKind}:${seriesId}`
+  const current = store.read(uid, skipStoreKey) || { seriesActive: true, skippedOccurrences: [], revision: 0 }
+
+  if (parsed.scope === 'single_occurrence_skip') {
+    const skipped = current.skippedOccurrences.includes(dayKey)
+      ? current.skippedOccurrences
+      : [...current.skippedOccurrences, dayKey]
+    const next = {
+      seriesActive: true,
+      skippedOccurrences: skipped,
+      revision: (current.revision || 0) + 1,
+      updatedAt: now(),
+    }
+    store.put(uid, skipStoreKey, next)
+    return { ...next, appliedScope: 'single_occurrence_skip' }
+  }
+
+  if (parsed.scope === 'cancel_entire_series') {
+    const next = {
+      seriesActive: false,
+      skippedOccurrences: current.skippedOccurrences,
+      revision: (current.revision || 0) + 1,
+      updatedAt: now(),
+    }
+    store.put(uid, skipStoreKey, next)
+    return { ...next, appliedScope: 'cancel_entire_series' }
+  }
+
+  return { ...current, appliedScope: parsed.scope }
+}
+
 function apply(s,journal){
   const fresh=journal.items.slice(s.steered||0)
   if(!fresh.length)return false

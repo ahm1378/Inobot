@@ -6,6 +6,7 @@ import {
   formatTomanFa,
 } from '../intents/persian-nlu-and-math.mjs'
 import { detectUntrustedInstructionInjection } from '../policy/catalog-and-grants.mjs'
+import { searchLiveIranMarket, fetchLiveOfferFromUrl } from '../live/iran-connectors.mjs'
 
 /**
  * Separates Cash Buybox Price from Installment/Loan/Historical-Comment numbers (`DEV-D01..D03`, `Q01`, `Q02`, `BUY09`).
@@ -34,6 +35,12 @@ export function extractStructuredOffer({
   destinationVerified = true,
   isSponsoredAd = false,
   observedAtIso = '2026-12-21T08:00:00Z',
+  url = null,
+  packGrams = null,
+  originalPriceRial = null,
+  ratingAverage = null,
+  ratingCount = null,
+  isSuspectedClone = false,
 }) {
   let resolvedCash = cashPriceToman
   let resolvedInstallment = installmentPriceToman
@@ -100,6 +107,12 @@ export function extractStructuredOffer({
     isSponsoredAd,
     truncatedRejected,
     observedAtIso,
+    url,
+    packGrams,
+    originalPriceRial,
+    ratingAverage,
+    ratingCount,
+    isSuspectedClone,
   }
 }
 
@@ -308,14 +321,23 @@ export function runNeedBasedPurchaseResearch({
   const norm = normalizePersianText(input)
   const moneySpans = parsePersianMoneySpans(norm)
 
-  // Detect product category generally (laptop vs printer vs vacuum vs air-purifier vs generic appliance)
+  // Detect product category generally (laptop vs printer vs vacuum vs air-purifier vs general market item)
+  const nonLaptopMarketMatch = norm.match(
+    /(هدفون|ایرپاد|هندزفری|گوشی(?:\s+موبایل)?|موبایل|تبلت|مانیتور|تلویزیون|قهوه‌ساز|اسپرسوساز|مایکروویو|لباسشویی|یخچال|کفش|ساعت\s+هوشمند|پاوربانک|کیبورد|ماوس|هارد(?:\s+اکسترنال)?|اسپیکر|دوربین\s+عکاسی|صندلی)/u,
+  )
   const category = /(?:پرینتر|چاپگر)/u.test(norm)
     ? 'printer'
     : /(?:جاروبرقی)/u.test(norm)
       ? 'vacuum'
       : /(?:تصفیه\s+هوا)/u.test(norm)
         ? 'air_purifier'
-        : priorProfile?.category || 'laptop'
+        : /(?:لپ‌تاپ|لب\s*تاب)/u.test(norm)
+          ? 'laptop'
+          : nonLaptopMarketMatch
+            ? 'general_market'
+            : priorProfile?.category || 'laptop'
+
+  const productNounFa = nonLaptopMarketMatch?.[1] || priorProfile?.productNounFa || null
 
   const reviewOnlyMode = /(?:فقط\s+نظرها\s+رو\s+بخون|قیمت\s+نمی‌خوام)/u.test(norm)
   const watchSelectedMode = /(?:وقتی\s+همین\s+یکی\s+زیر.*(?:اومد|شد)\s+(?:خبر\s+بده|بگو)|زیر\s+سقف.*(?:اومد|شد)\s+(?:بگو|خبر\s+بده))/u.test(norm)
@@ -338,7 +360,7 @@ export function runNeedBasedPurchaseResearch({
   else if (/(?:تکلیف|مدرسه|وب‌گردی|درس)/u.test(norm)) useCase = /کلاس/u.test(norm) ? 'school_and_class' : 'homework_light'
   else if (category === 'printer' && /(\d+)\s*صفحه/u.test(norm)) {
     useCase = `monthly_pages_${norm.match(/(\d+)\s*صفحه/u)[1]}`
-  } else if (category !== 'laptop' && /(?:حساسیت|حیوان\s+خانگی|کیسه‌دار|کم‌صدا|اپارتمان|آپارتمان|\d+\s*متر)/u.test(norm)) {
+  } else if (category !== 'laptop' && /(?:حساسیت|حیوان\s+خانگی|کیسه‌دار|کم‌صدا|اپارتمان|آپارتمان|\d+\s*متر|مکالمه|ورزش|موسیقی|عکاسی|کار\s+روزمره|اداری|خانگی|سفر)/u.test(norm)) {
     useCase = 'home_daily_use'
   }
 
@@ -347,6 +369,7 @@ export function runNeedBasedPurchaseResearch({
 
   const profile = {
     category,
+    productNounFa,
     budgetToman,
     budgetStatus,
     usedPreference,
@@ -462,6 +485,10 @@ export function runNeedBasedPurchaseResearch({
     const counterEvidence = []
     let confidence = 'high'
 
+    if (off.isSuspectedClone) {
+      confidence = 'low_suspected_clone'
+      counterEvidence.push('هشدار اصالت: عنوان یا بازهٔ قیمتی این مورد نشانهٔ نسخهٔ طرح/های‌کپی است، نه کالای اصلی برند.')
+    }
     if (!off.destinationVerified || off.panelOrVariant === 'نامشخص' || off.shippingCostToman === null) {
       confidence = 'low_unverified_spec_or_shipping'
       counterEvidence.push('وضوح صفحه یا هزینهٔ نهایی ارسال در فروشگاه مقصد هنوز قطعی نشده است.')
@@ -516,8 +543,11 @@ export function runNeedBasedPurchaseResearch({
     }
   }
 
-  // Sort: verified & complete specs + new condition (unless used explicitly preferred) + TCO/known price (`DEV-P09`, `BUY05`)
+  // Sort: genuine (non-clone) first -> verified & complete specs -> new condition -> TCO/known price (`DEV-P09`, `BUY05`)
   evaluated.sort((a, b) => {
+    if (Boolean(a.offer.isSuspectedClone) !== Boolean(b.offer.isSuspectedClone)) {
+      return a.offer.isSuspectedClone ? 1 : -1
+    }
     const aVerified = a.offer.destinationVerified && a.offer.panelOrVariant !== 'نامشخص' && a.offer.shippingCostToman !== null ? 1 : 0
     const bVerified = b.offer.destinationVerified && b.offer.panelOrVariant !== 'نامشخص' && b.offer.shippingCostToman !== null ? 1 : 0
     if (aVerified !== bVerified) return bVerified - aVerified
@@ -732,9 +762,24 @@ function defaultCategoryFixtures(category) {
   ]
 }
 
-export function createPriceAndShoppingHandlers() {
-  async function handlePriceWatch({ uid, turnId, input, intent, activeCase, dailyContext, engine }) {
+export function createPriceAndShoppingHandlers({
+  liveEnabled = false,
+  liveFetch = globalThis.fetch,
+  allowOfflineSampleFixtures = false,
+} = {}) {
+  function extractCleanWatchProductQuery(rawText) {
+    return normalizePersianText(rawText)
+      .replace(/https?:\/\/\S+/giu, ' ')
+      .replace(/(?:قیمت(?:\s+نقدی)?|لطفاً?|هر\s*وقت|وقتی|زیر|بالای|تا\s+سقف|کمتر\s+از|بیشتر\s+از|رسید|اومد|آمد|شد|بهم\s+خبر\s+بده|خبر(?:م)?\s+کن|خبر\s+بده|بگو|رصد\s+کن|پایش\s+کن|چک\s+کن)/gu, ' ')
+      .replace(/\d{1,3}(?:,\d{3})*\s*(?:هزار|میلیون|میلیارد)?\s*(?:تومان|تومن|ریال|ت(?=\s|$))/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 90)
+  }
+
+  async function handlePriceWatch({ uid, turnId, input, intent, activeCase, dailyContext, policy, engine }) {
     const norm = intent.normalizedInput
+    const turnLive = dailyContext?.enableLiveIran === true ? true : dailyContext?.enableLiveIran === false ? false : liveEnabled
 
     // Q05 / DEV-D05: Unauthorized / unmonitorable high-frequency watch refusal
     if (/هر\s+دقیقه\s+چک\s+کن/u.test(norm) && !dailyContext?.authorizedFeed) {
@@ -772,16 +817,43 @@ export function createPriceAndShoppingHandlers() {
       return { caseRecord: c, outputFa: c.summary_fa, stopped }
     }
 
-    const offerInput = dailyContext?.offer || {}
-    const offer = extractStructuredOffer({
-      rawText: dailyContext?.pageOrImageText || '',
-      ...offerInput,
-    })
-
     // Follow-up comparison on a second item (`Q02`: "این یکی چی؟" with Product B MUST NOT overwrite Product A's active watch!)
     const isSideComparisonOnExistingWatch =
       Boolean(activeCase && activeCase.domain === 'PRICE_WATCH') &&
       /(?:این\s+یکی\s+چی|این\s+مدل\s+چی)/u.test(norm)
+
+    const pastedUrl = String(input || '').match(/https:\/\/[^\s<>"]+/i)?.[0] || null
+    const liveQuery = !pastedUrl ? extractCleanWatchProductQuery(input) : null
+    let resolvedLiveOffer = null
+    let usedLiveNetwork = false
+
+    if (!dailyContext?.offer && !dailyContext?.pageOrImageText && turnLive) {
+      if (pastedUrl) {
+        usedLiveNetwork = true
+        resolvedLiveOffer = await fetchLiveOfferFromUrl(pastedUrl, {
+          fetchImpl: liveFetch,
+          readPublicUrlSafe: policy?.readPublicUrlSafe,
+        }).catch(() => null)
+      } else if (liveQuery && liveQuery.length >= 2 && !isSideComparisonOnExistingWatch) {
+        usedLiveNetwork = true
+        const market = await searchLiveIranMarket({
+          query: liveQuery,
+          maxItems: 4,
+          includeDetails: true,
+          fetchImpl: liveFetch,
+        }).catch(() => null)
+        if (market?.ok && market.offers.length) {
+          resolvedLiveOffer =
+            market.offers.find((o) => o.stockStatus === 'in_stock' && o.cashPriceToman !== null) || market.offers[0]
+        }
+      }
+    }
+
+    const offerInput = resolvedLiveOffer || dailyContext?.offer || {}
+    const offer = extractStructuredOffer({
+      rawText: dailyContext?.pageOrImageText || '',
+      ...offerInput,
+    })
 
     const priorRule = activeCase?.card?.watchRule || null
     const parsedCeiling = intent.moneySpans.find((m) => m.known && m.amountToman !== null)?.amountToman ?? priorRule?.ceilingToman ?? null
@@ -794,6 +866,9 @@ export function createPriceAndShoppingHandlers() {
       includeShipping,
       pinnedSellerId: dailyContext?.pinSeller ? offer.sellerId : null,
       pinnedSkuSignature: dailyContext?.pinVariant ? offer.skuSignature : null,
+      liveUrl: offer.url || pastedUrl || priorRule?.liveUrl || null,
+      liveQuery: liveQuery || offer.title || priorRule?.liveQuery || null,
+      pinnedOfferId: resolvedLiveOffer?.offerId || null,
     }
 
     const evalRes = offer.cashPriceToman !== null && parsedCeiling !== null ? evaluateOfferForWatch(offer, rule) : null
@@ -815,14 +890,18 @@ export function createPriceAndShoppingHandlers() {
     const status = hasValidMonitorSource && intent.actionMode === 'monitor' ? 'monitoring' : 'open'
     const headlineFa =
       offer.cashPriceToman !== null
-        ? `قیمت نقدی تشخیص‌داده‌شده: ${formatTomanFa(offer.cashPriceToman)}${
+        ? `قیمت نقدی تشخیص‌داده‌شده (${offer.title || 'کالا'}): ${formatTomanFa(offer.cashPriceToman)}${
             offer.installmentPriceToman ? ` (قسط ${formatTomanFa(offer.installmentPriceToman)} ملاک نیست)` : ''
-          } — ${
-            evalRes?.eligible
-              ? 'هم‌اکنون در محدودهٔ شرط قرار دارد.'
-              : `فعلاً بالاتر از شرط (${operator === 'lt' ? 'زیر' : 'تا'} ${formatTomanFa(parsedCeiling)}) است.`
+          }${
+            parsedCeiling !== null
+              ? ` — ${
+                  evalRes?.eligible
+                    ? 'هم‌اکنون در محدودهٔ شرط قرار دارد.'
+                    : `فعلاً بالاتر از شرط (${operator === 'lt' ? 'زیر' : 'تا'} ${formatTomanFa(parsedCeiling)}) است و پایش زنده فعال شد.`
+                }`
+              : ''
           }`
-        : 'قیمت نقدی معتبری استخراج نشد.'
+        : 'قیمت نقدی معتبری استخراج نشد؛ لینک مستقیم صفحهٔ کالا در ترب یا باسلام را بفرست.'
 
     const c = engine.createOrUpdateCase({
       ownerUid: uid,
@@ -838,6 +917,9 @@ export function createPriceAndShoppingHandlers() {
         headlineFa,
         watchRule: rule,
         offerSnapshot: offer,
+        liveData: Boolean(resolvedLiveOffer),
+        handoffUrl: offer.url || null,
+        handoffLabelFa: offer.url ? 'مشاهده کالا در فروشگاه منبع ↗' : null,
         evidence: [
           {
             labelFa: `قیمت نقدی: ${formatTomanFa(offer.cashPriceToman)} · فروشنده: ${offer.sellerName} · موجودی: ${offer.stockStatus}`,
@@ -859,12 +941,24 @@ export function createPriceAndShoppingHandlers() {
       })
     }
 
-    return { caseRecord: c, monitor, offer, evalRes, outputFa: headlineFa }
+    return {
+      caseRecord: c,
+      monitor,
+      offer,
+      evalRes,
+      networkPath: usedLiveNetwork ? 'direct_iran_public_live' : 'local_offline',
+      outputFa: headlineFa,
+    }
   }
 
   async function handlePurchaseAdvice({ uid, turnId, input, intent, activeCase, dailyContext, engine }) {
     const rawPrior = activeCase?.domain === 'PURCHASE_ADVICE' ? activeCase.card?.researchState : null
     const norm = normalizePersianText(input)
+    const turnLive = dailyContext?.enableLiveIran === true ? true : dailyContext?.enableLiveIran === false ? false : liveEnabled
+
+    const nonLaptopMarketMatch = norm.match(
+      /(هدفون|ایرپاد|هندزفری|گوشی(?:\s+موبایل)?|موبایل|تبلت|مانیتور|تلویزیون|قهوه‌ساز|اسپرسوساز|مایکروویو|لباسشویی|یخچال|کفش|ساعت\s+هوشمند|پاوربانک|کیبورد|ماوس|هارد(?:\s+اکسترنال)?|اسپیکر|دوربین\s+عکاسی|صندلی)/u,
+    )
     const explicitNewCategory = /(?:پرینتر|چاپگر)/u.test(norm)
       ? 'printer'
       : /(?:جاروبرقی)/u.test(norm)
@@ -873,29 +967,180 @@ export function createPriceAndShoppingHandlers() {
           ? 'air_purifier'
           : /(?:لپ‌تاپ|لب\s*تاب)/u.test(norm)
             ? 'laptop'
-            : null
+            : nonLaptopMarketMatch
+              ? 'general_market'
+              : null
     const categorySwitched = Boolean(
-      rawPrior?.profile?.category && explicitNewCategory && explicitNewCategory !== rawPrior.profile.category,
+      rawPrior?.profile?.category &&
+        explicitNewCategory &&
+        (explicitNewCategory !== rawPrior.profile.category ||
+          (explicitNewCategory === 'general_market' &&
+            nonLaptopMarketMatch?.[1] &&
+            rawPrior.profile.productNounFa &&
+            nonLaptopMarketMatch[1] !== rawPrior.profile.productNounFa)),
     )
     const priorResearch = categorySwitched ? null : rawPrior
+    const cachedDiscovery =
+      !categorySwitched && dailyContext?.reuseCachedDiscovery !== false ? priorResearch?.discoverySnapshot || null : null
+
+    // Run dry pre-check first so vague prompts (`BUY01` / `BUY11`) ask clarification with 0 external HTTP calls!
+    let liveFixtures = dailyContext?.catalogFixtures || null
+    let usedLiveNetwork = false
+    let liveSourcesQueried = []
+    let liveSourceHealth = null
+
+    if (turnLive && !cachedDiscovery && !liveFixtures) {
+      const preCheck = runNeedBasedPurchaseResearch({
+        input,
+        priorProfile: priorResearch?.profile || null,
+        cachedDiscovery: null,
+        catalogFixtures: null,
+      })
+      if (preCheck.status !== 'needs_clarification') {
+        const categoryNameMap = {
+          laptop: 'لپ تاپ',
+          printer: 'پرینتر',
+          vacuum: 'جاروبرقی',
+          air_purifier: 'تصفیه هوا',
+          general_market: preCheck.profile.productNounFa || '',
+        }
+        const cleanedTopic = extractCleanWatchProductQuery(input)
+          .replace(/(?:یه|یک|فقط\s+نو|نو|کارکرده|معرفی\s+کن|پیشنهاد\s+بده|بخرم|برای\s+\S+|و\s+\S+)/gu, ' ')
+          .replace(/\s+/gu, ' ')
+          .trim()
+        const baseTopic =
+          (preCheck.profile.category === 'general_market' && cleanedTopic.length >= 3 ? cleanedTopic : null) ||
+          preCheck.profile.productNounFa ||
+          categoryNameMap[preCheck.profile.category] ||
+          cleanedTopic
+        const queryHint =
+          preCheck.profile.category === 'laptop' && preCheck.profile.useCase === 'gaming'
+            ? `${baseTopic} گیمینگ`
+            : baseTopic
+        usedLiveNetwork = true
+        const liveMarket = await searchLiveIranMarket({
+          query: queryHint || input,
+          maxItems: 6,
+          includeDetails: true,
+          fetchImpl: liveFetch,
+        }).catch(() => ({ ok: false, sourceHealth: 'source_read_error', offers: [], reviewsBySku: {}, sourcesQueried: [] }))
+        liveSourcesQueried = liveMarket.sourcesQueried || []
+        liveSourceHealth = liveMarket.sourceHealth || 'source_read_error'
+        liveFixtures = {
+          offers: liveMarket.offers || [],
+          reviewsBySku: liveMarket.reviewsBySku || {},
+        }
+      }
+    }
+
+    // T011: When offline (`!turnLive`) and no cached discovery or test fixture was injected,
+    // NEVER leak sample fixture prices (`defaultCategoryFixtures`) into product responses!
+    if (!turnLive && !cachedDiscovery && !liveFixtures && !allowOfflineSampleFixtures) {
+      const preCheck = runNeedBasedPurchaseResearch({
+        input,
+        priorProfile: priorResearch?.profile || null,
+        cachedDiscovery: null,
+        catalogFixtures: null,
+      })
+      if (preCheck.status === 'needs_clarification') {
+        const cClarify = engine.createOrUpdateCase({
+          caseId: !categorySwitched && activeCase?.domain === 'PURCHASE_ADVICE' ? activeCase.id : null,
+          ownerUid: uid,
+          turnId,
+          domain: 'PURCHASE_ADVICE',
+          titleFa: 'تکمیل نیاز خرید',
+          intentFrame: intent,
+          status: 'needs_clarification',
+          summaryFa: preCheck.questionFa,
+          card: {
+            titleFa: 'مشاورهٔ خرید بدون لینک',
+            status: 'needs_clarification',
+            headlineFa: 'پیش از جست‌وجوی چندمنبعی بدون سوگیری برند، نیاز اصلی را در یک پیام مشخص کن.',
+            questionFa: preCheck.questionFa,
+            options: [],
+            researchState: {
+              profile: preCheck.profile,
+              discoverySnapshot: null,
+              permissions: preCheck.permissions,
+              reFetchedSourcesCount: 0,
+            },
+          },
+        })
+        return {
+          caseRecord: cClarify,
+          research: preCheck,
+          networkPath: 'local_offline',
+          outcomeClass: 'correct_safe_hold',
+          outputFa: cClarify.summary_fa,
+        }
+      }
+      const honestOfflineMsg =
+        'بدون دسترسی به منبع قیمت زنده، نتیجهٔ قابل اتکایی برای قیمت و موجودی امروز نگرفتم (هیچ قیمت نمونه‌ای پیشنهاد نشد). اگر لینک یا مشخصات مدل مدنظرت را بدهی، تناسب فنی آن با نیازت را بررسی می‌کنم.'
+      const cOffline = engine.createOrUpdateCase({
+        caseId: !categorySwitched && activeCase?.domain === 'PURCHASE_ADVICE' ? activeCase.id : null,
+        ownerUid: uid,
+        turnId,
+        domain: 'PURCHASE_ADVICE',
+        titleFa: 'عدم دسترسی به منبع قیمت زنده',
+        intentFrame: intent,
+        status: 'open',
+        summaryFa: honestOfflineMsg,
+        card: {
+          titleFa: 'مشاورهٔ خرید (منبع قیمت در دسترس نیست)',
+          status: 'open',
+          headlineFa: honestOfflineMsg,
+          liveData: false,
+          sourceStatus: 'offline_unavailable',
+          options: [],
+          researchState: {
+            profile: preCheck.profile,
+            discoverySnapshot: null,
+            permissions: { search: false, watch: false, order: false },
+            reFetchedSourcesCount: 0,
+          },
+        },
+      })
+      return {
+        caseRecord: cOffline,
+        networkPath: 'local_offline',
+        outcomeClass: 'source_unavailable',
+        outputFa: honestOfflineMsg,
+      }
+    }
+
     const res = runNeedBasedPurchaseResearch({
       input,
       priorProfile: priorResearch?.profile || null,
-      cachedDiscovery:
-        !categorySwitched && dailyContext?.reuseCachedDiscovery !== false ? priorResearch?.discoverySnapshot || null : null,
-      catalogFixtures: dailyContext?.catalogFixtures || null,
+      cachedDiscovery,
+      catalogFixtures: liveFixtures,
     })
 
     let status = 'open'
     let headlineFa = ''
     const options = []
+    const evidence = []
+
+    if (usedLiveNetwork && liveSourcesQueried.length) {
+      evidence.push({
+        labelFa: `استعلام زنده از بازار ایران: ${liveSourcesQueried.map((s) => `${s.source} (HTTP ${s.status})`).join(' · ')}`,
+        observedAtFa: new Date().toISOString(),
+      })
+    }
 
     if (res.status === 'needs_clarification') {
       status = 'needs_clarification'
       headlineFa = 'پیش از جست‌وجوی چندمنبعی بدون سوگیری برند، نیاز اصلی را در یک پیام مشخص کن.'
     } else if (res.status === 'no_feasible_option') {
       status = 'open'
-      headlineFa = res.minimalRelaxationFa
+      if (usedLiveNetwork && liveSourceHealth === 'source_read_error') {
+        headlineFa =
+          'خواندن منبع قیمت با خطا مواجه شد و پاسخ معتبری از فروشگاه‌ها نرسید؛ هیچ قیمت یا موجودی حدسی پیشنهاد نشد.'
+      } else if (usedLiveNetwork && liveSourceHealth === 'ok_empty') {
+        headlineFa =
+          'منبع قیمت پاسخ داد اما گزینهٔ موجودی با این شروط پیدا نشد؛ نام دقیق‌تر مدل یا محدودهٔ بودجه را بگو.'
+      } else {
+        headlineFa = res.minimalRelaxationFa
+      }
     } else if (res.status === 'reviews_only_summary') {
       status = 'open'
       headlineFa = res.headlineFa
@@ -912,6 +1157,7 @@ export function createPriceAndShoppingHandlers() {
         badgeFa: `اطمینان: ${top.confidence}`,
         reasonFa: `فروشنده: ${top.offer.sellerName} · وضعیت: ${top.offer.condition === 'new' ? 'نو' : 'کارکرده'}`,
         rejectionOrRiskFa: top.counterEvidence.join(' | ') || 'بدون تعارض بحرانی در شواهد فعلی',
+        url: top.offer.url || null,
       })
       for (const alt of res.alternatives) {
         options.push({
@@ -919,7 +1165,9 @@ export function createPriceAndShoppingHandlers() {
           titleFa: `جایگزین: ${alt.offer.title} — ${alt.offer.panelOrVariant}`,
           priceLabelFa: alt.tcoNoteFa || formatTomanFa(alt.offer.cashPriceToman),
           badgeFa: alt.offer.sourcePlatform,
+          reasonFa: `فروشنده: ${alt.offer.sellerName}`,
           rejectionOrRiskFa: alt.counterEvidence.join(' | ') || 'رتبهٔ بعدی از نظر هزینه/تأیید مقصد',
+          url: alt.offer.url || null,
         })
       }
     }
@@ -929,16 +1177,20 @@ export function createPriceAndShoppingHandlers() {
       ownerUid: uid,
       turnId,
       domain: 'PURCHASE_ADVICE',
-      titleFa: 'مشاورهٔ خرید مبتنی بر نیاز و شواهد',
+      titleFa: usedLiveNetwork ? 'مشاورهٔ خرید زنده از بازار ایران' : 'مشاورهٔ خرید مبتنی بر نیاز و شواهد',
       intentFrame: intent,
       status,
       summaryFa: res.questionFa || headlineFa,
       card: {
-        titleFa: 'مشاورهٔ خرید بدون لینک',
+        titleFa: usedLiveNetwork ? 'مشاورهٔ خرید زنده (ترب + باسلام + نظرات خریداران)' : 'مشاورهٔ خرید بدون لینک',
         status,
         headlineFa,
         questionFa: res.questionFa || null,
         options,
+        evidence,
+        liveData: usedLiveNetwork,
+        handoffUrl: res.recommendedChoice?.offer?.url || null,
+        handoffLabelFa: res.recommendedChoice?.offer?.url ? 'مشاهده گزینهٔ پیشنهادی در فروشگاه ↗' : null,
         researchState: {
           profile: res.profile,
           discoverySnapshot: res.discoverySnapshot || priorResearch?.discoverySnapshot || null,
@@ -958,11 +1210,29 @@ export function createPriceAndShoppingHandlers() {
           ceilingToman: res.profile.budgetToman,
           operator: 'lt',
           pinnedSkuSignature: res.recommendedChoice.offer.skuSignature,
+          pinnedOfferId: res.recommendedChoice.offer.offerId,
+          liveUrl: res.recommendedChoice.offer.url || null,
+          liveQuery: res.recommendedChoice.offer.title || null,
         },
       })
     }
 
-    return { caseRecord: c, research: res, outputFa: c.summary_fa }
+    return {
+      caseRecord: c,
+      research: res,
+      networkPath: usedLiveNetwork ? 'direct_iran_public_live' : 'local_offline',
+      outcomeClass:
+        status === 'needs_clarification'
+          ? 'correct_safe_hold'
+          : status === 'monitoring'
+            ? 'monitoring_scheduled'
+            : liveSourceHealth === 'source_read_error'
+              ? 'source_read_failed'
+              : liveSourceHealth === 'ok_empty'
+                ? 'empty_verified_result'
+                : 'proposal_open',
+      outputFa: c.summary_fa,
+    }
   }
 
   return {

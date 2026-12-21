@@ -154,6 +154,16 @@ export function createManagerAuthority(store, { now = Date.now } = {}) {
     return parseWorkspace(get('SELECT * FROM manager_workspaces WHERE id = ?', id))
   }
 
+  function peekWorkspace(ownerUid, { tenantSlug = 'default' } = {}) {
+    if (!ownerUid || typeof ownerUid !== 'string') return null
+    const existing = get(
+      'SELECT * FROM manager_workspaces WHERE owner_uid = ? AND tenant_slug = ?',
+      ownerUid,
+      tenantSlug,
+    )
+    return parseWorkspace(existing)
+  }
+
   function parseWorkspace(row) {
     if (!row) return null
     return {
@@ -446,6 +456,7 @@ export function createManagerAuthority(store, { now = Date.now } = {}) {
 
   return {
     ensureWorkspace,
+    peekWorkspace,
     getWorkspace,
     setWorkspaceFlags,
     assertOwnership,

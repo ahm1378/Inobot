@@ -91,11 +91,19 @@ function verifiedFormats(tool,v){
 export function createExperience(store){
   const read=uid=>store.read(uid,key)
   function status(uid){
-    const value=read(uid),rows=value?.rows||[]
+    const value=read(uid),rows=value?.rows||[],feedbackRows=value?.feedback||[]
     const sum=k=>rows.reduce((n,r)=>n+r[k],0)
-    return {enabled:!!value,count:rows.length,runs:sum('runs'),recoveries:sum('recoveries'),reuses:sum('reuses'),lessons:[...new Set(rows.map(summary))].slice(0,5)}
+    return {
+      enabled:!!value,
+      count:rows.length,
+      runs:sum('runs'),
+      recoveries:sum('recoveries'),
+      reuses:sum('reuses'),
+      lessons:[...new Set(rows.map(summary))].slice(0,5),
+      ...(feedbackRows.length?{feedbackItems:feedbackRows.slice(0,20)}:{}),
+    }
   }
-  const fresh=()=>({epoch:randomUUID(),rows:[]})
+  const fresh=()=>({epoch:randomUUID(),rows:[],feedback:[]})
   function enable(uid,enabled){
     if(typeof enabled!=='boolean')fail(400,'وضعیت یادگیری معتبر نیست.')
     if(!enabled)store.put(uid,key,null)
@@ -168,5 +176,59 @@ export function createExperience(store){
     x.finished=true
     return true
   }
-  return {status,enable,clear,begin,observe,learn}
+
+  /**
+   * Opt-out Signal Separation (`T069`, `contracts/evidence.md`):
+   * Silence, emoji reactions, and ordinary chat continuation are NEVER consent to store a learned rule!
+   * Only `explicit_correction` or `verified_outcome` (`verifiedOutcome === true`) is recorded with domain & timestamp.
+   */
+  function recordExplicitFeedback(
+    uid,
+    { signalKind, domain = 'general', text: rawText = '', sourceTurn = null, verifiedOutcome = false, now = Date.now } = {},
+  ) {
+    const value = read(uid)
+    if (!value) return { recorded: false, reason: 'experience_disabled' }
+    if (['silence', 'emoji_reaction', 'chat_continuation', 'implicit_dwell'].includes(signalKind)) {
+      return { recorded: false, reason: 'passive_signal_not_consent' }
+    }
+    if (!['explicit_correction', 'verified_outcome'].includes(signalKind)) {
+      return { recorded: false, reason: 'unsupported_signal_kind' }
+    }
+    if (signalKind === 'verified_outcome' && verifiedOutcome !== true) {
+      return { recorded: false, reason: 'outcome_not_verified' }
+    }
+    const cleanText = String(rawText || '').trim().slice(0, 240)
+    if (!cleanText) return { recorded: false, reason: 'empty_signal' }
+    const item = {
+      id: `exp_${randomUUID()}`,
+      domain: String(domain || 'general').slice(0, 60),
+      signalKind,
+      text: cleanText,
+      sourceTurn: sourceTurn || null,
+      enabled: true,
+      recordedAt: now(),
+    }
+    value.feedback = [item, ...(value.feedback || [])].slice(0, capacity)
+    store.put(uid, key, value)
+    return { recorded: true, item }
+  }
+
+  function updateFeedbackItem(uid, id, patch = {}) {
+    const value = read(uid)
+    if (!value || !Array.isArray(value.feedback)) fail(404, 'الگوی تجربی پیدا نشد.')
+    const idx = value.feedback.findIndex(f => f.id === id)
+    if (idx < 0) fail(404, 'الگوی تجربی پیدا نشد.')
+    if (patch.delete === true) {
+      value.feedback.splice(idx, 1)
+    } else {
+      if (typeof patch.enabled === 'boolean') value.feedback[idx].enabled = patch.enabled
+      if (typeof patch.text === 'string' && patch.text.trim()) {
+        value.feedback[idx].text = patch.text.trim().slice(0, 240)
+      }
+    }
+    store.put(uid, key, value)
+    return status(uid)
+  }
+
+  return {status,enable,clear,begin,observe,learn,recordExplicitFeedback,updateFeedbackItem}
 }

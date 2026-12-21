@@ -86,3 +86,47 @@ export function critique(text){
   const reason=text?.trim().match(/^FIX:\s*([\s\S]{1,900})$/)?.[1]
   return reason&&!isSecret(reason)?reason:null
 }
+
+const VAGUE_DOUBT_RE =
+  /^(?:شاید|احتمالاً?|مطمئن\s+نیستم|به\s+نظر\s+می[\s‌]?رسد\s+بهتر|ممکن\s+است\s+نیاز|\b(?:maybe|perhaps|not\s+sure|might\s+be\s+better|unclear\s+if)\b)/iu
+
+/**
+ * Targeted Claim-Level Review & Anti-Vague-Doubt Gate (`T063`, `contracts/evidence.md`, `HANDOFF` §4).
+ *
+ * - Reviewer inspects ONLY contested or under-evidenced claims (`reviewerIsNotExecutor: true`).
+ * - An already-verified deterministic/tool receipt can NEVER be overturned by vague reviewer doubt;
+ *   rejecting a verified result requires an explicit counter-witness (`FIX: ...` with concrete value/constraint).
+ */
+export function buildTargetedReviewPayload({ request, draft, claims = [], verifiedReceipts = [] }) {
+  const contestedClaims = claims.filter(c => !c.hasDeterministicReceipt)
+  return {
+    reviewerIsNotExecutor: true,
+    request: String(request || '').slice(0, 1600),
+    contestedClaims,
+    verifiedReceiptCount: verifiedReceipts.length,
+    draft: String(draft || '').slice(0, 4000),
+  }
+}
+
+export function evaluateReviewerVerdict({ reviewerText, hasVerifiedReceipt = false }) {
+  const extractedFix = critique(reviewerText)
+  if (!extractedFix) {
+    return { action: 'accept_draft', counterEvidence: null }
+  }
+  const hasConcreteAnchor =
+    /\d|«[^»]+»|"[^"]+"|`[^`]+`|(?:ستون|واحد|شرط|فایل|گیرنده|تاریخ|ممنوعیت|constraint|column|unit|missing)/iu.test(
+      extractedFix,
+    ) && !VAGUE_DOUBT_RE.test(extractedFix.trim())
+
+  if (hasVerifiedReceipt && !hasConcreteAnchor) {
+    return {
+      action: 'ignore_vague_doubt_keep_verified',
+      counterEvidence: null,
+      ignoredDoubt: extractedFix,
+    }
+  }
+  return {
+    action: 'request_revision_with_counterevidence',
+    counterEvidence: extractedFix,
+  }
+}

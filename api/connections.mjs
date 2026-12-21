@@ -20,15 +20,30 @@ const hasWork=/بساز|برنامه نویسی کن|بنویس|بسپار|وا�
 const intent=/(?:^| )(?:وصل(?:ی|ه|م|ید|ش|یم|ین)?|متصل(?:ی|ه|ید|یم|ین)?|اتصال(?:ش|م)?|دسترسی|کانکت|connect(?:ed|ion)?|access|linked|integrate(?:d)?|integration)(?: |$)/u
 const groupAlias=query=>native.get(key(query))||native.get(key(query).replace(/م(?:و)?$/u,''))
 const coding={coding:true,query:'Antigravity',section:'coding'}
-function hint(query,url){
+function detectExplicitTargetDevice(rawInput){
+  const s=normalize(String(rawInput||''))
+  const mentionsMac=/(?:روی|توی|در|از)\s+(?:مکم|مک\s+خودم|مک|لپ ?تاپم|لپ ?تاپ|سیستمم)|مکم\s+رو|\bon\s+my\s+(?:mac|laptop)\b/iu.test(s)&&!/مک\s+نه|لپ ?تاپ\s+نه/u.test(s)
+  const mentionsServer=/(?:روی|توی|در|از)\s+(?:سرور|سرورم|ابر|کلود)|سرور\s+وصله|\bon\s+(?:the\s+)?(?:server|cloud)\b/iu.test(s)&&!/سرور\s+نه|ابر\s+نه/u.test(s)
+  if(mentionsMac&&!mentionsServer)return 'mac'
+  if(mentionsServer&&!mentionsMac)return 'server'
+  return null
+}
+function hint(query,url,extra={}){
   const type=groupAlias(query)
   const section=type==='terminal'||type==='mac'?'devices':['codex','claude'].includes(type)?'coding':'connect'
-  return {query,section,...url&&{url}}
+  return {query,section,...url&&{url},...extra}
 }
 
 export function connectionIntent(input){
   if(typeof input!=='string'||input.length>240)return
-  if(isCodingAccess(input))return coding
+  const targetDevice=detectExplicitTargetDevice(input)
+  if(isCodingAccess(input)){
+    return {
+      ...coding,
+      intentKind:'inspect',
+      ...(targetDevice?{targetDevice}:{}),
+    }
+  }
   if(/^\s*\/|\n|[<>{}\x60@]/u.test(input))return
   const normalized=normalize(input)
   if(macAccess(normalized))return hint('mac')
@@ -54,7 +69,7 @@ export function connectionIntent(input){
   const app=(phrase?.[1]||clean).trim()
   if(!valid(app)||intent.test(app)||/^(?:به|این|اون|کجا|چی|من|تو|چرا|you|it|me|this)$/u.test(app))return
   if(/(?:^| )(?:من|تو|می|کن|کنی|بشی|برای|چرا|مثل|مشکل|به|از|میشه|دارم|با|هست|نیست|بهت|است|you|my|your|for|to|the|with|a)(?: |$)/u.test(app))return
-  return hint(app)
+  return hint(app,undefined,targetDevice?{targetDevice}:{})
 }
 
 export const checkedEvent='بررسی راه‌های اتصال'
@@ -68,7 +83,7 @@ export function connectionCard(input,events){
 const status=(state,answer)=>({state,answer})
 const next='از «پیدا کردن راه اتصال» می‌تونی سرویس رو جست‌وجو کنی یا سایتش رو روی کامپیوتر همراه باز کنی.'
 export async function inspectConnection(ctx,uid,req,{live=false}={}){
-  if(req.coding)return codingAccess(ctx,uid,{live})
+  if(req.coding)return codingAccess(ctx,uid,{live,targetDevice:req.targetDevice||null,accountHint:req.accountHint||null})
   if(live&&req.local){
     const local=await inspectLocal(ctx,uid,req)
     if(local)return local

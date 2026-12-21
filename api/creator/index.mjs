@@ -89,6 +89,19 @@ export function createCreatorWorkspace(ctx) {
     Object.assign(pipelines, extra)
   }
 
+  // Pure zero-write proposal generator (`T021` · `005-intelligence`)
+  function proposeChatRoute(uid, rawInput, { assetIds = [], brandId = null } = {}) {
+    const res = shouldHandleInChat(uid, rawInput, { assetIds, brandId })
+    if (!res) return { match: false }
+    return {
+      ...res,
+      hasMultiDeliverableAssetRequest:
+        res.hasMediaAttachment ||
+        res.intent.deliverables.some(d => d.kind !== 'email_newsletter') ||
+        res.intent.deliverables.length >= 2,
+    }
+  }
+
   // Decide whether a `POST /api/chat` turn belongs to `003-creator-marketing` BEFORE `manager` or `coding`!
   function shouldHandleInChat(uid, rawInput, { assetIds = [], brandId = null } = {}) {
     if (typeof rawInput !== 'string' || !rawInput.trim() || rawInput.trimStart().startsWith('/')) return false
@@ -422,6 +435,7 @@ export function createCreatorWorkspace(ctx) {
     ops,
     pipelines,
     registerPipelines,
+    proposeChatRoute,
     shouldHandleInChat,
     handleChatTurn,
     attachTurnCard,

@@ -34,6 +34,38 @@ export function DailyCaseCard({ dailyCase, api, sync, notify }) {
     }
   }
 
+  async function confirmReminder() {
+    if (busy) return
+    setBusy(true)
+    try {
+      await api(`/api/daily/cases/${encodeURIComponent(dailyCase.caseId)}/confirm-reminder`, {})
+      notify?.('یادآور واقعی در زمان‌بند همراه ثبت شد.')
+      await sync?.()
+    } catch (err) {
+      notify?.(err.message || 'ثبت یادآور انجام نشد.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function checkMonitorNow() {
+    if (busy) return
+    setBusy(true)
+    try {
+      const out = await api('/api/daily/monitors/check-now', {})
+      notify?.(
+        out?.deliveredAlerts?.length
+          ? 'شرط پایش محقق شد و اعلان جدید در گفتگو ثبت شد.'
+          : 'قیمت/نرخ زنده هم‌اکنون بررسی شد (هنوز از مرز شرط عبور نکرده است).',
+      )
+      await sync?.()
+    } catch (err) {
+      notify?.(err.message || 'بررسی آنی انجام نشد.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <section
       className="panel stack dailyCaseCard"
@@ -125,6 +157,16 @@ export function DailyCaseCard({ dailyCase, api, sync, notify }) {
                 <strong>{opt.titleFa}</strong>
                 {opt.priceLabelFa && <span>· {opt.priceLabelFa}</span>}
                 {opt.badgeFa && <small className="muted">({opt.badgeFa})</small>}
+                {opt.url && /^https:\/\//i.test(opt.url) && (
+                  <a
+                    href={opt.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ fontSize: 12, textDecoration: 'underline' }}
+                  >
+                    مشاهده در منبع ↗
+                  </a>
+                )}
               </div>
               {opt.reasonFa && <div className="muted" style={{ fontSize: 12.5 }}>{opt.reasonFa}</div>}
               {opt.rejectionOrRiskFa && (
@@ -186,6 +228,51 @@ export function DailyCaseCard({ dailyCase, api, sync, notify }) {
           >
             {dailyCase.handoffLabelFa || 'باز کردن پیوند رسمی (ادامه با شما)'}
           </a>
+        )}
+        {dailyCase.pdfDownloadUrl && dailyCase.pdfDownloadUrl.startsWith('/api/daily/files/') && (
+          <a
+            href={dailyCase.pdfDownloadUrl}
+            download
+            className="ghost"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '6px 12px',
+              borderRadius: 8,
+              textDecoration: 'none',
+              fontSize: 12.5,
+              maxWidth: '100%',
+            }}
+          >
+            دانلود فایل PDF پاک‌سازی‌شده
+          </a>
+        )}
+        {dailyCase.proposedReminder && !dailyCase.reminderScheduled?.scheduled && (
+          <button
+            type="button"
+            className="ghost"
+            disabled={busy}
+            onClick={confirmReminder}
+            style={{ fontSize: 12.5, padding: '6px 12px' }}
+          >
+            فعال‌سازی یادآور ({dailyCase.proposedReminder.labelFa || 'زمان‌بندی'})
+          </button>
+        )}
+        {dailyCase.reminderScheduled?.scheduled && (
+          <span className="muted" style={{ fontSize: 12 }}>
+            ✓ یادآور واقعی ثبت شد
+          </span>
+        )}
+        {dailyCase.status === 'monitoring' && (
+          <button
+            type="button"
+            className="ghost"
+            disabled={busy}
+            onClick={checkMonitorNow}
+            style={{ fontSize: 12.5, padding: '6px 12px' }}
+          >
+            بررسی آنی قیمت/نرخ زنده
+          </button>
         )}
         {['monitoring', 'open', 'awaiting_confirmation'].includes(dailyCase.status) && (
           <button

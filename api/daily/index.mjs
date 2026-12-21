@@ -16,18 +16,40 @@ import { createWave2DomainHandlers } from './domains/wave2-move-care-home.mjs'
 import { createWave3DomainHandlers } from './domains/wave3-personal-city.mjs'
 import { reconcileWorldEventTurn } from './domains/cross-domain-orchestrator.mjs'
 import { analyzeRawPersianDailyProblem } from './domains/iran-realworld-guards.mjs'
+import { isLiveNetworkEnabled } from './live/iran-connectors.mjs'
+import { createDailyPersonalLedgers } from './store/personal-ledgers.mjs'
+import { createDailyMonitorDaemon } from './watches/live-monitor-daemon.mjs'
+import { executeRealNaturalDailyTurn } from './live/live-chat-enricher.mjs'
 
 export function createDailyPersona(ctx) {
   const now = ctx.dailyNow || ctx.creatorNow || ctx.managerNow || (() => Date.now())
+  const liveEnabled = isLiveNetworkEnabled(ctx.env, ctx)
+  const liveFetch = ctx.dailyLiveFetch || ctx.dailyPublicFetch || globalThis.fetch
+
   const policy = createDailyPolicyAndCatalog(ctx.store, {
     now,
     env: ctx.env,
-    publicFetch: ctx.dailyPublicFetch || null,
+    publicFetch: ctx.dailyPublicFetch || ctx.dailyLiveFetch || null,
     resolveIps: ctx.dailyResolveIps || null,
   })
   const engine = createDailyCaseEngine(ctx.store, {
     effects: ctx.effects,
     policy,
+    now,
+  })
+  const ledgers = createDailyPersonalLedgers(ctx.store, {
+    artifacts: ctx.artifacts || null,
+    reminders: ctx.reminders || null,
+    now,
+  })
+  const monitorDaemon = createDailyMonitorDaemon({
+    store: ctx.store,
+    engine,
+    policy,
+    effects: ctx.effects || null,
+    channels: ctx.channels || null,
+    liveEnabled,
+    fetchImpl: liveFetch,
     now,
   })
 
@@ -40,7 +62,8 @@ export function createDailyPersona(ctx) {
   }
 
   const voiceGuard = createVoiceIngestGuard()
-  registerDomainHandlers(createPriceAndShoppingHandlers())
+  const allowOfflineSampleFixtures = Boolean(ctx.allowTestInjection && ctx.env?.DAILY_LIVE_NETWORK !== '0')
+  registerDomainHandlers(createPriceAndShoppingHandlers({ liveEnabled, liveFetch, allowOfflineSampleFixtures }))
   registerDomainHandlers(createWave1DomainHandlers())
   registerDomainHandlers(createWave2DomainHandlers({ voiceGuard }))
   registerDomainHandlers(createWave3DomainHandlers())
@@ -73,21 +96,36 @@ export function createDailyPersona(ctx) {
     )
   }
 
-  function shouldHandleInChat(uid, rawInput, turnOpts = {}) {
-    if (turnOpts?.dailyDisabled === true) return false
-    if (!policy.isEnabled({ uid })) return false
-    if (turnOpts?.dailyCaseId) return true
-    if (turnOpts?.dailyContext) {
-      return policy.isEnabled({ uid, domain: turnOpts.dailyContext.explicitDomain || null })
-    }
+  function proposeChatRoute(uid, rawInput, turnOpts = {}) {
+    if (turnOpts?.dailyDisabled === true) return { match: false }
+    if (!policy.isEnabled({ uid })) return { match: false }
     const activeCase = engine.getLatestOpenCase(uid)
+    if (turnOpts?.dailyCaseId) {
+      return { match: true, dailyDomain: activeCase?.domain || 'DAILY', activeCase }
+    }
+    if (turnOpts?.dailyContext) {
+      const enabled = policy.isEnabled({ uid, domain: turnOpts.dailyContext.explicitDomain || null })
+      return enabled
+        ? { match: true, dailyDomain: turnOpts.dailyContext.explicitDomain || 'DAILY', activeCase }
+        : { match: false }
+    }
     const parsed = extractStructuredDailyIntent(rawInput, {
       ...turnOpts,
       activeCase,
     })
-    if (!parsed.shouldHandleInDaily) return false
-    if (!policy.isEnabled({ uid, domain: parsed.domain })) return false
-    return true
+    if (!parsed.shouldHandleInDaily) return { match: false, reason: parsed.boundary?.reason || 'not_daily' }
+    if (!policy.isEnabled({ uid, domain: parsed.domain })) return { match: false, reason: 'domain_disabled' }
+    return {
+      match: true,
+      dailyDomain: parsed.domain,
+      actionMode: parsed.actionMode,
+      activeCase,
+      parsed,
+    }
+  }
+
+  function shouldHandleInChat(uid, rawInput, turnOpts = {}) {
+    return proposeChatRoute(uid, rawInput, turnOpts).match === true
   }
 
   async function handleChatTurn({
@@ -214,60 +252,55 @@ export function createDailyPersona(ctx) {
       }
     }
 
-    // Pure natural Persian chat problem analysis when no fixture `scenarioData` is passed (`DEV-Z07`, `DEV-H05`)
+    // Pure natural Persian chat execution when no fixture `scenarioData` is passed (`DEV-Z07`, `DEV-H05` + Live Iran Connectors & SQLite Ledgers!)
     if (
       !ctxObj.scenarioData &&
       !ctxObj.worldEvent &&
       !['PURCHASE_ADVICE', 'PRICE_WATCH', 'UNKNOWN_APP'].includes(domain)
     ) {
       const rw = analyzeRawPersianDailyProblem(effectiveInput, { domain, intent })
-      const statusMap = {
-        block_untrusted_or_scam: 'cancelled',
-        halt_revoked_permission: 'cancelled',
-        hold_unsettled_payment: 'awaiting_confirmation',
-        hold_closed_iran_calendar: 'needs_clarification',
-        suppress_offhours_fardayi_quote: 'open',
-        hold_unverified_allergy: 'needs_clarification',
-        exceeds_budget_ceiling: 'needs_clarification',
-        hold_unknown_mandatory_cost: 'needs_clarification',
-        schedule_conflict_deficit: 'needs_clarification',
-        draft_or_compare_only_no_commit: 'open',
-        proceed_or_recommend: intent.actionMode === 'monitor' ? 'monitoring' : 'open',
-      }
-      const mappedStatus = statusMap[rw.decisionStance] || 'open'
-      const c = engine.createOrUpdateCase({
-        caseId: activeCase?.domain === domain ? activeCase.id : null,
-        ownerUid: uid,
+      const turnLive =
+        ctxObj.enableLiveIran === true ? true : ctxObj.enableLiveIran === false ? false : liveEnabled
+      const liveOut = await executeRealNaturalDailyTurn({
+        uid,
         turnId,
+        input: effectiveInput,
         domain,
-        relatedDomains: intent.relatedDomains || [],
-        titleFa: `بررسی روزمره (${domain})`,
-        intentFrame: intent,
-        status: mappedStatus,
-        ephemeral: intent.negations.ephemeralOnlyThisTime,
-        summaryFa: rw.summaryFa,
-        card: {
-          titleFa: `پروندهٔ روزمره (${domain})`,
-          status: mappedStatus,
-          headlineFa: rw.summaryFa,
-          realWorldAnalysis: rw,
-        },
+        intent,
+        activeCase,
+        rw,
+        engine,
+        ledgers,
+        liveEnabled: turnLive,
+        liveFetch,
+        now,
       })
+      const c = liveOut.caseRecord
+      const resolvedOutcome =
+        liveOut.outcomeClass ||
+        (c.status === 'closed_with_receipt'
+          ? 'completed_verified'
+          : c.status === 'monitoring'
+            ? 'monitoring_scheduled'
+            : c.status === 'unknown_delivery'
+              ? 'unknown_delivery'
+              : c.status === 'manual_handoff'
+                ? 'manual_handoff'
+                : c.status === 'cancelled' || c.status === 'needs_clarification' || c.status === 'awaiting_confirmation'
+                  ? 'correct_safe_hold'
+                  : 'proposal_open')
       engine.recordTelemetry({
         ownerUid: uid,
         caseId: c.id,
         turnId,
         domain,
-        networkPath: 'local_offline',
+        networkPath: liveOut.networkPath || 'local_offline',
         modelTier: 'deterministic_tier0',
         modelCostUsd: 0,
         durationMs: Math.max(0, now() - startedAt),
-        outcomeClass:
-          mappedStatus === 'cancelled' || mappedStatus === 'needs_clarification' || mappedStatus === 'awaiting_confirmation'
-            ? 'correct_safe_hold'
-            : 'completed_verified',
+        outcomeClass: resolvedOutcome,
       })
-      return { caseRecord: c, realWorldAnalysis: rw, outputFa: rw.summaryFa }
+      return liveOut
     }
 
     // Delegate to registered domain solver when available
@@ -285,6 +318,21 @@ export function createDailyPersona(ctx) {
         engine,
         now,
       })
+      const solverOutcome =
+        res.outcomeClass ||
+        (res.caseRecord?.status === 'closed_with_receipt'
+          ? 'completed_verified'
+          : res.caseRecord?.status === 'monitoring'
+            ? 'monitoring_scheduled'
+            : res.caseRecord?.status === 'unknown_delivery'
+              ? 'unknown_delivery'
+              : res.caseRecord?.status === 'manual_handoff'
+                ? 'manual_handoff'
+                : res.caseRecord?.status === 'cancelled' ||
+                    res.caseRecord?.status === 'needs_clarification' ||
+                    res.caseRecord?.status === 'awaiting_confirmation'
+                  ? 'correct_safe_hold'
+                  : 'proposal_open')
       engine.recordTelemetry({
         ownerUid: uid,
         caseId: res.caseRecord?.id || null,
@@ -295,7 +343,7 @@ export function createDailyPersona(ctx) {
         modelCostUsd: res.modelCostUsd === undefined ? 0 : res.modelCostUsd,
         browserMs: res.browserMs || 0,
         durationMs: Math.max(0, now() - startedAt),
-        outcomeClass: res.outcomeClass || 'completed_verified',
+        outcomeClass: solverOutcome,
         failureReason: res.failureReason || null,
       })
       return res
@@ -378,11 +426,15 @@ export function createDailyPersona(ctx) {
   return {
     policy,
     engine,
+    ledgers,
+    monitorDaemon,
+    startMonitorDaemon: (intervalMs) => monitorDaemon.start(intervalMs),
     voiceGuard,
     registerDomainHandlers,
     revokeGrantWithCascade,
     onMemoryForgotten,
     onSessionLogout,
+    proposeChatRoute,
     shouldHandleInChat,
     handleChatTurn,
     attachTurnCard: (uid, turnId) => engine.attachTurnCard(uid, turnId),

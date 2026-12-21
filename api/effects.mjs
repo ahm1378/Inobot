@@ -77,6 +77,17 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
     CREATE INDEX IF NOT EXISTS effect_by_owner ON external_effects(uid, ownerKind, ownerId, occurrenceSeq);
     CREATE INDEX IF NOT EXISTS effect_by_status ON external_effects(status, nextRetryAt);
   `)
+  const effectCols = db.prepare('PRAGMA table_info(external_effects)').all()
+  if (!effectCols.some(c => c.name === 'inquiries')) {
+    db.exec('ALTER TABLE external_effects ADD COLUMN inquiries INTEGER NOT NULL DEFAULT 0')
+  }
+
+  function buildTelemetry(row) {
+    return {
+      commitAttempts: Number(row?.attempts || 0),
+      inquiryCount: Number(row?.inquiries || 0),
+    }
+  }
 
   function parseRow(row) {
     if (!row) return null
@@ -183,7 +194,8 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
     if (!current || current.status !== 'executing') return current
     if (typeof inspectDestination === 'function') {
       try {
-        const probe = await inspectDestination(current)
+        run('UPDATE external_effects SET inquiries = inquiries + 1, updatedAt = ? WHERE id = ?', now(), current.id)
+        const probe = await inspectDestination(getById(current.id))
         if (probe?.delivered === true) {
           return markVerified(current.id, probe.receipt ?? { ok: true, reconciled: true })
         }
@@ -211,23 +223,23 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
     let row = plan(spec)
 
     if (row.status === 'verified') {
-      return { status: 'verified', effectId: row.id, receipt: row.receipt, replayedReceipt: true }
+      return { status: 'verified', effectId: row.id, receipt: row.receipt, replayedReceipt: true, telemetry: buildTelemetry(row) }
     }
     if (row.status === 'unknown_delivery') {
-      return { status: 'unknown_delivery', effectId: row.id, error: row.lastError || 'تحویل این اقدام در مقصد نامشخص است.' }
+      return { status: 'unknown_delivery', effectId: row.id, error: row.lastError || 'تحویل این اقدام در مقصد نامشخص است.', telemetry: buildTelemetry(row) }
     }
     if (row.status === 'failed') {
-      return { status: 'failed', effectId: row.id, error: row.lastError || 'مقصد این درخواست را نپذیرفت.' }
+      return { status: 'failed', effectId: row.id, error: row.lastError || 'مقصد این درخواست را نپذیرفت.', telemetry: buildTelemetry(row) }
     }
 
     // If a previous process crashed while `status === 'executing'`, reconcile first — NEVER blindly re-fire!
     if (row.status === 'executing') {
       row = await reconcileInterrupted(row, { inspectDestination })
       if (row.status === 'verified') {
-        return { status: 'verified', effectId: row.id, receipt: row.receipt, reconciled: true }
+        return { status: 'verified', effectId: row.id, receipt: row.receipt, reconciled: true, telemetry: buildTelemetry(row) }
       }
       if (row.status === 'unknown_delivery') {
-        return { status: 'unknown_delivery', effectId: row.id, error: row.lastError }
+        return { status: 'unknown_delivery', effectId: row.id, error: row.lastError, telemetry: buildTelemetry(row) }
       }
     }
 
@@ -277,7 +289,7 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
     try {
       const receipt = await perform({ effectId: row.id, attempt: row.attempts })
       const verified = markVerified(row.id, receipt)
-      return { status: 'verified', effectId: verified.id, receipt: verified.receipt }
+      return { status: 'verified', effectId: verified.id, receipt: verified.receipt, telemetry: buildTelemetry(verified) }
     } catch (error) {
       const kind = classifyEffectError(error)
       const tsErr = now()
@@ -295,7 +307,7 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
           tsErr,
           row.id,
         )
-        return { status: 'retryable_failed', effectId: row.id, nextRetryAt, attempts: row.attempts, error: errMsg, cause: error }
+        return { status: 'retryable_failed', effectId: row.id, nextRetryAt, attempts: row.attempts, telemetry: buildTelemetry(getById(row.id)), error: errMsg, cause: error }
       }
 
       if (kind === 'retryable' || kind === 'permanent') {
@@ -308,15 +320,16 @@ export function createEffectsLedger(store, { now = Date.now, maxRetries = DEFAUL
           tsErr,
           row.id,
         )
-        return { status: 'failed', effectId: row.id, attempts: row.attempts, error: errMsg, cause: error }
+        return { status: 'failed', effectId: row.id, attempts: row.attempts, telemetry: buildTelemetry(getById(row.id)), error: errMsg, cause: error }
       }
 
       // Ambiguous transport drop after dispatch began -> inspect destination if possible, else halt at `unknown_delivery`!
       const reconciled = await reconcileInterrupted(row, { inspectDestination })
       if (reconciled?.status === 'verified') {
-        return { status: 'verified', effectId: reconciled.id, receipt: reconciled.receipt, reconciled: true }
+        return { status: 'verified', effectId: reconciled.id, receipt: reconciled.receipt, reconciled: true, telemetry: buildTelemetry(reconciled) }
       }
-      return { status: 'unknown_delivery', effectId: row.id, attempts: row.attempts, error: errMsg, cause: error }
+      const latestRow = getById(row.id)
+      return { status: 'unknown_delivery', effectId: row.id, attempts: row.attempts, telemetry: buildTelemetry(latestRow), error: errMsg, cause: error }
     }
   }
 

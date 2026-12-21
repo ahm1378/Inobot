@@ -51,14 +51,116 @@ export function routing({kind,spec,sources,goal,expert,onChange}){
   return {...flags,expert,select}
 }
 
-// Compare the recognized numbers (including Persian numerals) and actual
-// supporting observations. Prose can differ without constituting a conflict.
-export function compareEvidence(candidates,rows,quantities,reply){
-  const facts=candidates.map(({claims,draft})=>{
-    const docs=new Set(claims.flatMap(claim=>claim.refs.map(k=>rows.get(k).id)))
-    const values=new Set(quantities(reply?draft.body:claims.map(o=>o.text).join('\n')))
-    return {docs,values}
+function normalizeClaimText(raw) {
+  return String(raw || '')
+    .replace(/[\u06f0-\u06f9]/gu, ch => String(ch.codePointAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/gu, ch => String(ch.codePointAt(0) - 0x0660))
+    .replace(/[يى]/gu, 'ی')
+    .replace(/ك/gu, 'ک')
+    .replace(/\u200c/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+}
+
+const CLAIM_STOP_WORDS = new Set([
+  'است','بود','شد','شده','میباشد','می','باشد','به','در','از','با','را','رو','برای','تا','یا','که','مبلغ','عدد','مقدار','معادل','تومان','تومن','ریال','هزار','میلیون','میلیارد','بدهکار','بستانکار','منفی','مثبت'
+])
+
+function extractBoundClaimTuples(text, refKey, quantitiesFn) {
+  const norm = normalizeClaimText(text)
+  if (!norm) return []
+  const tuples = []
+
+  // 1. Preserve structured YYYY/MM/DD or DD/MM/YYYY dates in exact order so 1405/09/10 !== 1405/10/09
+  const withoutDates = norm.replace(/\b(\d{2,4}[/-]\d{1,2}[/-]\d{1,2})\b/gu, (_, dateToken) => {
+    tuples.push(`${refKey}|DATE|${dateToken.replace(/-/g, '/')}`)
+    return ' '
   })
-  if(facts.length!==2)return true
-  return ['docs','values'].some(key=>facts[0][key].size!==facts[1][key].size||[...facts[0][key]].some(value=>!facts[1][key].has(value)))
+
+  // 2. Split conjunctions separating distinct attribute-value clauses ("فروش 100 و هزینه 40")
+  const clauses = withoutDates
+    .split(/[،؛;\n]|\s+و\s+(?=[^\d]*\d)/u)
+    .map(c => c.trim())
+    .filter(Boolean)
+
+  for (const clause of clauses) {
+    const sign =
+      /(?:^|\s)-\s*\d|\bمنفی\b|بدهکار|کسر(?:ی)?|ضرر|زیان/u.test(clause)
+        ? '-'
+        : /(?:^|\s)\+\s*\d|بستانکار/u.test(clause)
+          ? '+'
+          : 'u'
+
+    const anchorTokens = clause
+      .replace(/[+-]?\d{1,3}(?:,\d{3})*(?:\.\d+)?/gu, ' ')
+      .replace(/[^\p{L}\s]/gu, ' ')
+      .toLowerCase()
+      .split(/\s+/u)
+      .filter(w => w && !CLAIM_STOP_WORDS.has(w))
+    const subjectAnchor = anchorTokens.join('_') || '_'
+
+    // Extract currency-aware numbers (canonicalizing Toman <-> Rial as IRR = Toman * 10)
+    let matchedAny = false
+    const numRx = /([+-]?\d{1,3}(?:,\d{3})+|[+-]?\d+(?:\.\d+)?)\s*(هزار|میلیون|میلیارد)?\s*(تومان|تومن|ریال)?/gu
+    for (const m of clause.matchAll(numRx)) {
+      matchedAny = true
+      const rawVal = Math.abs(Number(m[1].replace(/,/g, '')))
+      const mult = m[2] === 'میلیارد' ? 1e9 : m[2] === 'میلیون' ? 1e6 : m[2] === 'هزار' ? 1e3 : 1
+      const unit = m[3] || ''
+      const val = rawVal * mult
+      const canonicalVal =
+        unit === 'تومان' || unit === 'تومن'
+          ? `IRR:${Math.round(val * 10)}`
+          : unit === 'ریال'
+            ? `IRR:${Math.round(val)}`
+            : `NUM:${val}`
+      tuples.push(`${refKey}|${subjectAnchor}|${sign}|${canonicalVal}`)
+    }
+
+    if (!matchedAny && typeof quantitiesFn === 'function') {
+      for (const q of quantitiesFn(clause) || []) {
+        tuples.push(`${refKey}|${subjectAnchor}|${sign}|Q:${q}`)
+      }
+    }
+  }
+  return tuples
+}
+
+// Compare recognized numbers/dates/currencies bound to their subject, field, polarity and supporting document refs (`T014`).
+// Order differences and exact Rial <-> Toman conversions are accepted; subject/column/sign/date swaps are flagged as conflicts.
+export function compareEvidence(candidates,rows,quantities,reply){
+  if(!Array.isArray(candidates)||candidates.length!==2)return true
+  const facts=candidates.map(({claims=[],draft})=>{
+    const docs=new Set(claims.flatMap(claim=>(claim.refs||[]).map(k=>rows.get(k)?.id??String(k))))
+    const rawValues=new Set(quantities(reply?draft.body:claims.map(o=>o.text).join('\n')))
+    const bound=new Set()
+    const subjectByRefValue=new Map()
+    let ambiguousHomonym=false
+
+    if(reply&&draft?.body){
+      for(const t of extractBoundClaimTuples(draft.body,[...docs].sort().join('+'),quantities))bound.add(t)
+    }else{
+      for(const claim of claims){
+        const refKey=[...new Set((claim.refs||[]).map(k=>rows.get(k)?.id??String(k)))].sort().join('+')
+        const claimTuples=extractBoundClaimTuples(claim.text,refKey,quantities)
+        for(const t of claimTuples){
+          bound.add(t)
+          const [,subj,,val]=t.split('|')
+          if(subj&&subj!=='_'&&!refKey){
+            const prev=subjectByRefValue.get(subj)
+            if(prev&&prev!==val)ambiguousHomonym=true
+            subjectByRefValue.set(subj,val)
+          }
+        }
+      }
+    }
+    return {docs,rawValues,bound,ambiguousHomonym}
+  })
+
+  if(facts.some(f=>f.ambiguousHomonym))return true
+  if(facts[0].docs.size!==facts[1].docs.size||[...facts[0].docs].some(d=>!facts[1].docs.has(d)))return true
+  if(facts[0].bound.size>0||facts[1].bound.size>0){
+    return facts[0].bound.size!==facts[1].bound.size||[...facts[0].bound].some(v=>!facts[1].bound.has(v))
+  }
+  return facts[0].rawValues.size!==facts[1].rawValues.size||[...facts[0].rawValues].some(v=>!facts[1].rawValues.has(v))
 }

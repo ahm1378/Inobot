@@ -1,0 +1,70 @@
+{
+  "observedUTC": "2026-12-21",
+  "node": "v24.18.0",
+  "scope": "Selected file hashes at review, including working files outside HEAD. Missing files are null. Not a complete snapshot.",
+  "evaluationSHA256": {
+    "diagnostics.jsonl": "c978906fe998f9a1040b08aaf9651555b6451e98532aa7f0780805d12a00eb52",
+    "probe.mjs": "fff338c84f0da2df69303bf25e725eb299fbabb6e169a9814bd5834045af5958",
+    "local.jsonl": "008d4032073dfba2cdb1f466269b4c7766ea20a40cc0380c6bc621a66bce5c45",
+    "public.jsonl": "1ea43d9142ce5dfc4fb01991c9ad9bfeaf1a18579585859ba94a250bb4b4b824",
+    "pairs.jsonl": "e72b59a31219470e2557b251336e52aa0d841e68372e8dfefc275917b7dc5de1"
+  },
+  "local": {
+    "head": "6b0ca1352434ec8f898d3a26179254f23dd2df28",
+    "workingTreeSHA256": {
+      "api/server.mjs": "6f6ea5558d412f2bf434160c79da77f22ec8fa245bce8da2cceeda5868684ed4",
+      "api/agent.mjs": "d17e8b1317e1e84e5618b3a2842a4e7aad5b482b6543e5087064ace0e5f27bdc",
+      "api/workbench.mjs": "ee08cc459625f00c1ec23feabd83863e64e1a3bf61df2d2ad21938e96de8fe75",
+      "api/adaptive.mjs": "137747592e0efde0fca7bdff1bbea909ecd6d72082f66fadfbded5cfab5f7501",
+      "api/dev/intents/parse.mjs": "2593f8bab95300b93414b937e6ffaa7b56d0b04720631718ddab3cfaecfef22f",
+      "api/manager/index.mjs": "44726f6d6c1092d3d008b2049124f32b37d04debf13750eb7e840b6a698b1baa",
+      "api/creator/index.mjs": "293d340461b7119b6fc83b17ca5af39f4fe9a43094d9238b472b808f703773be",
+      "api/creator/intents/semantic.mjs": "b041020481245eac03a5aa149ff2d1c490ffe170b967f28e9b6a906646f89dbb",
+      "api/connections.mjs": "041f4a45a139087ab1821adae9fbdef88e5fbb95c4e618bb15522b139804906a",
+      "api/coding-access.mjs": "1bf7b78ec22247c9e9b514cf65894ce963b63b0343ab06371280b30ca28de33f",
+      "api/chat-handoff.mjs": "137c676c7b071322139d507fbbcc6e4256cd28b624e3b87f5a03713ee54ca493",
+      "api/daily/index.mjs": "06d606407dd90fd579c28705f582f34f5b674d3d37ec6679865192b923bc8481",
+      "api/daily/live/live-chat-enricher.mjs": "83602715fda4656df6f73f03e0f52a0b97fc54d694cf67bcdf5d31c43afa25d7",
+      "api/daily/intents/persian-nlu-and-math.mjs": "80efa3db3392e3fb11fda55b37c267a8aaa006f987e206d4c432107e0acd008b",
+      "api/daily/domains/price-and-shopping.mjs": "02569ffd41889f897900c8f3b73daf40d8b79759bb1fcc322dfde2b0f4dece35",
+      "api/daily/domains/iran-realworld-guards.mjs": "76ff1bd8c69b43e21b411466f26d31a57c823dc1f100537e2689f44e4151e377",
+      "api/daily/engine/case-graph-and-effects.mjs": "f4dbf78075bd1802b910dfd29e5c6e83794f19c2dc9e2c48ed576989b704f668",
+      "api/project-tools.mjs": "95cec4b280027280d88aee3730a8552a631ded7d268dc92cd6a8e7c4e6492f17",
+      "api/budget.mjs": "619a5a45c94aba5302fe4bed2b6d0a2812f9e80b2d8cc6536d56f6a5a4d6e430",
+      "api/providers.mjs": "04a69bc25fe022d537310aba523f02fdbefa7c6e47a7fcb57c09dae06bb3b0df",
+      "api/pilot-telemetry.mjs": "2a95be1766f4def19e654c8e6296824fb6065f2608ad3309a8c3a0660a28b492",
+      "scripts/daily-trials/run-unseen-holdout-80.mjs": "3dc8777c3c7a41abae9c96127ea2fca3deb54b1cab2aab6e4ec34b06030e634c",
+      "package.json": "093c3c8cc28a602f23fde0581117aa5599d3c5786db6e63e39df8703ce93c320",
+      "package-lock.json": "ab9ecd20be53eb7067d1159bc4488edee91b68e0e5b64d2f8c0b4929fada0c54"
+    }
+  },
+  "public": {
+    "head": "0bbff96f35d0639268eefc784dc6c89212bb519a",
+    "workingTreeSHA256": {
+      "api/server.mjs": "e6dbddc12ada775cefd9b6843510d18c1659417b38db9fa752e10080da61b21c",
+      "api/agent.mjs": "d17e8b1317e1e84e5618b3a2842a4e7aad5b482b6543e5087064ace0e5f27bdc",
+      "api/workbench.mjs": "ee08cc459625f00c1ec23feabd83863e64e1a3bf61df2d2ad21938e96de8fe75",
+      "api/adaptive.mjs": "137747592e0efde0fca7bdff1bbea909ecd6d72082f66fadfbded5cfab5f7501",
+      "api/dev/intents/parse.mjs": "2593f8bab95300b93414b937e6ffaa7b56d0b04720631718ddab3cfaecfef22f",
+      "api/manager/index.mjs": "44726f6d6c1092d3d008b2049124f32b37d04debf13750eb7e840b6a698b1baa",
+      "api/creator/index.mjs": "293d340461b7119b6fc83b17ca5af39f4fe9a43094d9238b472b808f703773be",
+      "api/creator/intents/semantic.mjs": "b041020481245eac03a5aa149ff2d1c490ffe170b967f28e9b6a906646f89dbb",
+      "api/connections.mjs": "041f4a45a139087ab1821adae9fbdef88e5fbb95c4e618bb15522b139804906a",
+      "api/coding-access.mjs": "1bf7b78ec22247c9e9b514cf65894ce963b63b0343ab06371280b30ca28de33f",
+      "api/chat-handoff.mjs": "137c676c7b071322139d507fbbcc6e4256cd28b624e3b87f5a03713ee54ca493",
+      "api/daily/index.mjs": "de18bc0fab074ac761dce83bb41b258befaff9b07fb42f39eee865d68f1cfd70",
+      "api/daily/live/live-chat-enricher.mjs": null,
+      "api/daily/intents/persian-nlu-and-math.mjs": "5f12f04b1e65976d35b2dbf6e06c9c298d97c8939e283fc7ef3670a7de45e09a",
+      "api/daily/domains/price-and-shopping.mjs": "5cf1d5b9872e690f1e7ba0ccaa179a6ea89e7ecadb1fabba1d68b65dfc1d179c",
+      "api/daily/domains/iran-realworld-guards.mjs": "76ff1bd8c69b43e21b411466f26d31a57c823dc1f100537e2689f44e4151e377",
+      "api/daily/engine/case-graph-and-effects.mjs": "f4dbf78075bd1802b910dfd29e5c6e83794f19c2dc9e2c48ed576989b704f668",
+      "api/project-tools.mjs": "95cec4b280027280d88aee3730a8552a631ded7d268dc92cd6a8e7c4e6492f17",
+      "api/budget.mjs": "619a5a45c94aba5302fe4bed2b6d0a2812f9e80b2d8cc6536d56f6a5a4d6e430",
+      "api/providers.mjs": "04a69bc25fe022d537310aba523f02fdbefa7c6e47a7fcb57c09dae06bb3b0df",
+      "api/pilot-telemetry.mjs": "2a95be1766f4def19e654c8e6296824fb6065f2608ad3309a8c3a0660a28b492",
+      "scripts/daily-trials/run-unseen-holdout-80.mjs": "3dc8777c3c7a41abae9c96127ea2fca3deb54b1cab2aab6e4ec34b06030e634c",
+      "package.json": "5912cbc97a8e4f0644e69e98a87ba27d1cb81caa7cc8b62122374bba5332256a",
+      "package-lock.json": "0a6a7d40a3d549a869dab78cd223f2e1c809be013436537975585a4861c0a439"
+    }
+  }
+}

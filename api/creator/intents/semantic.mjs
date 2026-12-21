@@ -9,6 +9,7 @@
 
 import { z } from 'zod'
 import { normalize } from '../../../memory/language.mjs'
+import { analyzePersianUtterance } from '../../intelligence/normalize.mjs'
 
 export const CreatorIntentSchema = z.object({
   personaRoute: z.enum(['creator', 'developer', 'manager', 'general']),
@@ -121,7 +122,13 @@ export function analyzeCreatorCompositionalIntent(
   } = {},
 ) {
   const raw = String(rawInput || '').trim()
-  const norm = toAsciiDigits(normalize(raw))
+  const utterance = analyzePersianUtterance(raw)
+  const norm = toAsciiDigits(normalize(utterance.outerCanonical || raw))
+    .replace(/[\u200c]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  // Extract deliverables STRICTLY from affirmative (non-quoted, non-prohibition) clauses (`T021`, `P19`)!
+  const affNorm = toAsciiDigits(normalize(utterance.affirmativeText || ''))
     .replace(/[\u200c]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -132,12 +139,18 @@ export function analyzeCreatorCompositionalIntent(
     if (!deliverables.some(d => d.kind === kind)) deliverables.push({ kind, ...extra })
   }
 
+  const suppressDeliverablesForQuestion =
+    !hasMediaAttachment &&
+    !activeCampaign &&
+    (utterance.signals.hasTroubleshooting || utterance.signals.hasExplanation || utterance.signals.hasQuoteSummary)
+
   const mentionsClipOrVideoOut =
-    /(?:کلیپ|ریلز|(?:^|\s)ریل(?=\s|$)|تیزر|شورتس|ویدیو(?:ی)?\s+کوتاه|برش\s+(?:تصویری|ویدیو)|تیکه\s+دربیار|\bclip\b|\breel\b)/iu.test(norm) ||
-    (hasMediaAttachment && /(?:معرفی\s+محصول|کمپین|ثبت\s*نام\s+بیار|محتوا\s+بساز)/u.test(norm))
+    !suppressDeliverablesForQuestion &&
+    (/(?:کلیپ|ریلز|(?:^|\s)ریل(?=\s|$)|تیزر|شورتس|ویدیو(?:ی)?\s+کوتاه|برش\s+(?:تصویری|ویدیو)|تیکه\s+دربیار|\bclip\b|\breel\b)/iu.test(affNorm) ||
+      (hasMediaAttachment && /(?:معرفی\s+محصول|کمپین|ثبت\s*نام\s+بیار|محتوا\s+بساز)/u.test(affNorm)))
   if (mentionsClipOrVideoOut) {
-    const clipCount = parseSpokenOrNumericCount(norm, '(?:کلیپ|تیکه|برش)') || 1
-    const durMatch = norm.match(/(\d{1,3})\s*ثانیه/u)
+    const clipCount = parseSpokenOrNumericCount(affNorm, '(?:کلیپ|تیکه|برش)') || 1
+    const durMatch = affNorm.match(/(\d{1,3})\s*ثانیه/u)
     addDeliverable('video_clip', {
       clipCount,
       ...(durMatch ? { targetDurationSec: Number(durMatch[1]) } : {}),
@@ -145,39 +158,45 @@ export function analyzeCreatorCompositionalIntent(
   }
 
   const slideCountParsed =
-    parseSpokenOrNumericCount(norm, '(?:اسلاید(?:ی|ه)?|صفحه(?: ای)?)') ||
-    (/(?:کاروسل|ورق\s*زدنی|چند\s*اسلاید|پست\s+تصویری|\bcarousel\b)/iu.test(norm) ? 4 : null)
-  if (slideCountParsed || /(?:پوستر|اسلاید|کاروسل|ورق\s*زدنی)/u.test(norm)) {
+    !suppressDeliverablesForQuestion &&
+    (parseSpokenOrNumericCount(affNorm, '(?:اسلاید(?:ی|ه)?|صفحه(?: ای)?)') ||
+      (/(?:کاروسل|ورق\s*زدنی|چند\s*اسلاید|پست\s+تصویری|\bcarousel\b)/iu.test(affNorm) ? 4 : null))
+  if (!suppressDeliverablesForQuestion && (slideCountParsed || /(?:پوستر|اسلاید|کاروسل|ورق\s*زدنی)/u.test(affNorm))) {
     addDeliverable('carousel_slides', { slideCount: slideCountParsed || 4 })
   }
 
   if (
-    /(?:ایمیل|خبرنامه|\bnewsletter\b)/iu.test(norm) &&
-    !/(?:جیمیل.*وصل|ایمیل.*دیروز.*منتظر|ایمیل(?:م)?\s+نیومده|بلیت|پرواز|قطار|مصاحبه|قبض|خسارت|مرسوله|تأییدیه)/u.test(norm)
+    !suppressDeliverablesForQuestion &&
+    /(?:ایمیل|خبرنامه|\bnewsletter\b)/iu.test(affNorm) &&
+    !/(?:جیمیل.*وصل|ایمیل.*دیروز.*منتظر|ایمیل(?:م)?\s+نیومده|ایمیل.*خلاصه|بلیت|پرواز|قطار|مصاحبه|قبض|خسارت|مرسوله|تأییدیه|نامه\s+اداری|استاد)/u.test(affNorm) &&
+    (hasMediaAttachment ||
+      deliverables.length > 0 ||
+      /(?:خبرنامه|\bnewsletter\b|کمپین|مخاطب|مشتری|ثبت\s*نام|فروش|برند|محصول|رویداد|وبینار|کلاس|دوره)/iu.test(affNorm))
   ) {
     addDeliverable('email_newsletter')
   }
 
-  if (/(?:پادکست|نسخه\s+صوتی|برش\s+صوتی|فصل\s*بندی\s+صدا|\bpodcast\b)/iu.test(norm)) {
+  if (!suppressDeliverablesForQuestion && /(?:پادکست|نسخه\s+صوتی|برش\s+صوتی|فصل\s*بندی\s+صدا|\bpodcast\b)/iu.test(affNorm)) {
     addDeliverable('podcast_audio')
   }
 
-  if (/(?:تقویم\s+محتوا|یه\s+ماه\s+محتوا|برنامه\s+محتوایی|۳۰\s*روز\s+محتوا|30\s*روز\s+محتوا)/u.test(norm)) {
+  if (!suppressDeliverablesForQuestion && /(?:تقویم\s+محتوا|یه\s+ماه\s+محتوا|برنامه\s+محتوایی|۳۰\s*روز\s+محتوا|30\s*روز\s+محتوا)/u.test(affNorm)) {
     addDeliverable('content_calendar')
   }
 
-  if (/(?:مقاله|صفحه\s+فرود|لندینگ|سئو|\bseo\b)/iu.test(norm) && !/(?:ریپو|گیت\s*هاب|کدنویسی|باگ)/u.test(norm)) {
+  if (!suppressDeliverablesForQuestion && /(?:مقاله|صفحه\s+فرود|لندینگ|سئو|\bseo\b)/iu.test(affNorm) && !/(?:ریپو|گیت\s*هاب|کدنویسی|باگ)/u.test(affNorm)) {
     addDeliverable('landing_article')
   }
 
-  if (/(?:بسته\s+اسپانسر|پکیج\s+اسپانسر)/u.test(norm)) {
+  if (!suppressDeliverablesForQuestion && /(?:بسته\s+اسپانسر|پکیج\s+اسپانسر)/u.test(affNorm)) {
     addDeliverable('sponsor_pack')
   }
 
+  const isHouseholdCsv = /(?:خرج\s+خونه|خرج\s+خانه|مخارج\s+ماه|قبض|دنگ)/u.test(affNorm)
   const isMarketingAnalytics =
-    hasCsvFixtureAttachment ||
+    (hasCsvFixtureAttachment && !isHouseholdCsv) ||
     /(?:کدوم\s+(?:مدل\s+)?پست\s+بیشتر\s+فروخت|لینک\s+و\s+کد\s+تخفیف|نرخ\s+خرید(?!\s+و\s+فروش)|تخفیف\s+خرید\s+اول|بازده\s+تبلیغ|\broas\b|\butm\b|تسویه.*اصلاح|گزارش.*فروشگاه)/iu.test(
-      norm,
+      affNorm,
     )
   if (isMarketingAnalytics) {
     addDeliverable('attribution_report')

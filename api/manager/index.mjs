@@ -35,6 +35,7 @@ import { createCostAndRoutingEngine } from './ops/cost-and-routing.mjs'
 import { createReleaseAndLifecycleEngine } from './ops/release-and-lifecycle.mjs'
 import { createOnboardingFunnelRecorder } from './ops/holdout-benchmark.mjs'
 import { createEffectsLedger } from '../effects.mjs'
+import { analyzePersianUtterance } from '../intelligence/normalize.mjs'
 import { fail } from '../store.mjs'
 
 export function createManagerWorkspace(ctx) {
@@ -101,45 +102,77 @@ export function createManagerWorkspace(ctx) {
     )
   }
 
-  // Decide whether a `POST /api/chat` message should be handled by the durable Manager Goal workflow
-  // without breaking pre-existing standalone coding/MCP/CSV shortcuts!
-  function shouldHandleInChat(uid, rawInput) {
-    if (typeof rawInput !== 'string' || !rawInput.trim() || rawInput.trimStart().startsWith('/')) return false
-    const ws = authority.ensureWorkspace(uid)
-    const activeGoal = goals.getLatestActiveGoal(uid, ws.id)
-    const knownConnections = sessions.listConnections(uid, ws.id)
-    const intent = analyzeCompositionalIntent(rawInput, { activeGoal, knownConnections })
+  // Pure zero-write proposal generator (`T021` · `005-intelligence`):
+  // Never inserts workspace/goal rows and never matches a service mentioned ONLY inside a prohibition clause or quote (`P18`).
+  function proposeChatRoute(uid, rawInput) {
+    if (typeof rawInput !== 'string' || !rawInput.trim() || rawInput.trimStart().startsWith('/')) {
+      return { match: false }
+    }
+    const ws = authority.peekWorkspace(uid)
+    const activeGoal = ws ? goals.getLatestActiveGoal(uid, ws.id) : null
+    const knownConnections = ws ? sessions.listConnections(uid, ws.id) : []
+    const utterance = analyzePersianUtterance(rawInput)
 
-    // 1. If user has an active ManagerGoal waiting for an instance URL and pastes an HTTPS URL:
+    // 1. Active ManagerGoal awaiting an instance URL
+    const fullIntent = analyzeCompositionalIntent(rawInput, { activeGoal, knownConnections })
     if (
       activeGoal &&
       ['needs_instance', 'needs_org_approval', 'needs_visibility_or_url'].includes(activeGoal.status) &&
-      (intent.extractedInstance || /^https?:\/\//i.test(rawInput.trim()))
+      (fullIntent.extractedInstance || /^https?:\/\//i.test(rawInput.trim()))
     ) {
-      return { match: true, ws, activeGoal, knownConnections, intent, isUrlFollowup: true }
+      return { match: true, reason: 'url_followup', activeGoal, intent: fullIntent, isUrlFollowup: true }
     }
 
-    // 2. If user is refining, cancelling, or asking status on an active ManagerGoal:
-    if (activeGoal && ['refinement', 'cancel', 'side_question'].includes(intent.controlKind)) {
-      return { match: true, ws, activeGoal, knownConnections, intent }
+    // 2. Active ManagerGoal refinement / cancel / side_question
+    if (activeGoal && ['refinement', 'cancel', 'side_question'].includes(fullIntent.controlKind)) {
+      return { match: true, reason: 'active_goal_control', activeGoal, intent: fullIntent }
     }
 
-    // 3. Mattermost requests (both connection questions & compound work requests like «به مترمستم وصل شو ببین کی منتظره...»)
-    if (intent.serviceCandidate?.canonicalId === 'mattermost') {
-      return { match: true, ws, activeGoal, knownConnections, intent }
+    // 3. Guard against pure authoring, conceptual explanation, or quoted-only/prohibition-only service mentions (`P18`)
+    if (
+      !activeGoal &&
+      (utterance.signals.hasQuoteSummary ||
+        utterance.signals.hasExplanation ||
+        (utterance.signals.hasAuthoring && !/(?:وصل\s+شو|منتظر\s+جواب|پیام‌های|خلاصه\s+کن|جمع‌بندی\s+کن|چک\s+کن|ببین\s+کی)/u.test(utterance.affirmativeText)))
+    ) {
+      return { match: false, reason: 'authoring_or_explanation_only' }
     }
 
-    // 4. Unfamiliar / custom corporate software («برنامه داریم به اسم ونوشه / دفترک»)
-    if (intent.serviceCandidate && !intent.serviceCandidate.knownInCatalog) {
-      return { match: true, ws, activeGoal, knownConnections, intent }
+    // Evaluate service candidates strictly on non-quoted, non-prohibition `affirmativeText`!
+    const affirmativeIntent = analyzeCompositionalIntent(utterance.affirmativeText || '', {
+      activeGoal,
+      knownConnections,
+    })
+
+    if (affirmativeIntent.serviceCandidate?.canonicalId === 'mattermost') {
+      return { match: true, reason: 'affirmative_mattermost_goal', activeGoal, intent: fullIntent }
+    }
+    if (affirmativeIntent.serviceCandidate && !affirmativeIntent.serviceCandidate.knownInCatalog) {
+      return { match: true, reason: 'affirmative_custom_software', activeGoal, intent: fullIntent }
+    }
+    if (affirmativeIntent.ambiguities.length > 0 || fullIntent.contradictionQuestionFa) {
+      return { match: true, reason: 'manager_ambiguity_or_contradiction', activeGoal, intent: fullIntent }
     }
 
-    // 5. Ambiguous product vs weekday (`monday` / `ماندی`) or open-ended manager schedule (`هر روز به مهسا جواب بده`)
-    if (intent.ambiguities.length > 0 || intent.contradictionQuestionFa) {
-      return { match: true, ws, activeGoal, knownConnections, intent }
-    }
+    return { match: false }
+  }
 
-    return false
+  // Decide whether a `POST /api/chat` message should be handled by the durable Manager Goal workflow
+  // without breaking pre-existing standalone coding/MCP/CSV shortcuts!
+  function shouldHandleInChat(uid, rawInput) {
+    const proposal = proposeChatRoute(uid, rawInput)
+    if (!proposal.match) return false
+    const ws = authority.ensureWorkspace(uid)
+    const activeGoal = goals.getLatestActiveGoal(uid, ws.id)
+    const knownConnections = sessions.listConnections(uid, ws.id)
+    return {
+      match: true,
+      ws,
+      activeGoal,
+      knownConnections,
+      intent: proposal.intent,
+      isUrlFollowup: Boolean(proposal.isUrlFollowup),
+    }
   }
 
   // Automatically continue an active goal as far as proven capabilities allow (`T020`, `T033–T036`):
@@ -578,6 +611,7 @@ export function createManagerWorkspace(ctx) {
     lifecycle,
     onboardingFunnel,
     effects,
+    proposeChatRoute,
     shouldHandleInChat,
     handleChatTurn,
     provideGoalInstanceUrl,

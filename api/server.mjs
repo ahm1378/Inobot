@@ -7,6 +7,8 @@ import {createCreatorWorkspace} from './creator/index.mjs'
 import {createCreatorHttpRouter} from './creator/http/router.mjs'
 import {createDailyPersona} from './daily/index.mjs'
 import {createDailyHttpRouter} from './daily/http/router.mjs'
+import {createIntelligenceFlagController} from './intelligence/flags.mjs'
+import {createLearnedPatternRegistry} from './learned.mjs'
 import {createLinkedInRetry} from './linkedin.mjs'
 import {createOutreach} from './outreach.mjs'
 import {createCloudCoding} from './cloud-coding.mjs'
@@ -104,8 +106,12 @@ export function createApp(env=process.env,opts={}){
   const preferences=createPreferences(store,memory)
   const threads=createThreads(store)
   const effects=createEffectsLedger(store,{...(opts.now?{now:opts.now}:{})})
+  const intelligenceFlags=createIntelligenceFlagController(store,{env,opts,...(opts.now?{now:opts.now}:{})})
+  const allowTestInjection=opts.allowTestInjection===false||env.ALLOW_TEST_INJECTION==='0'
+    ?false
+    :(opts.allowTestInjection===true||env.ALLOW_TEST_INJECTION==='1'||Boolean(process.env.NODE_TEST_CONTEXT))
   const ctx={store,reminders,artifacts,memory,devices,channels,slack,budget,env,baseUrl,rakazoUrl,mcp,screens,reviewCode:installedReview(),
-    preferences,experience:createExperience(store),effects,trust:createTrust(store),sites:createSites(store,{baseUrl}),stack:createStack(store,{baseUrl,path:env.STACK_DIR}),forge:createForge(env.FORGE_SOCKET),...opts}
+    preferences,experience:createExperience(store),learnedPatterns:createLearnedPatternRegistry(store),effects,intelligenceFlags,allowTestInjection,trust:createTrust(store),sites:createSites(store,{baseUrl}),stack:createStack(store,{baseUrl,path:env.STACK_DIR}),forge:createForge(env.FORGE_SOCKET),...opts}
   ctx.linkedinRetry=createLinkedInRetry(store,screens.computer)
   const documents=ctx.documents=createDocuments(store)
   const outreach=ctx.outreach=createOutreach(store)
@@ -136,6 +142,7 @@ export function createApp(env=process.env,opts={}){
   if(opts.now)ctx.dailyNow=opts.now
   const daily=ctx.daily=createDailyPersona(ctx)
   const dailyHttp=createDailyHttpRouter(ctx)
+  const stopDailyMonitors=daily.startMonitorDaemon()
   const routines=createRoutines(store,agent,{channels:ctx.channels,effects:ctx.effects,...(opts.now?{now:opts.now}:{})})
   ctx.routines=routines
   const watches=createWatches(store,{read:opts.readPage,...(opts.now?{now:opts.now}:{})})
@@ -241,6 +248,14 @@ export function createApp(env=process.env,opts={}){
     if(path.startsWith('/api/manager/'))return managerHttp.handle(req,res,{uid,path,q,body})
     if(path.startsWith('/api/creator/'))return creatorHttp.handle(req,res,{uid,path,q,body})
     if(path.startsWith('/api/daily/'))return dailyHttp.handle(req,res,{uid,path,q,body})
+    if(route==='GET /api/intelligence/status')return {
+      ...intelligenceFlags.resolveForAccount(uid),
+      shadowLogsCount:intelligenceFlags.listShadowLogs(uid,20).length,
+    }
+    if(route==='POST /api/intelligence/mode'){
+      if(!store.manages(uid))fail(403,'فقط مدیر فضا می‌تونه حالت هوشمندی رو تغییر بده.')
+      return intelligenceFlags.configureByAdmin(body)
+    }
     const bots=()=>all(`SELECT b.id,b.name,b.role,b.instructions,t.created,t.status,
         substr(CASE WHEN t.output!='' THEN t.output ELSE t.input END,1,100) AS preview
         FROM bots b LEFT JOIN turns t ON t.id=(SELECT id FROM turns WHERE uid=b.uid AND bot=b.id AND thread='' ORDER BY (status IN ('running','waiting','remote')) DESC,created DESC,rowid DESC LIMIT 1)
@@ -315,6 +330,7 @@ export function createApp(env=process.env,opts={}){
         await screens.browser.stop(uid)
         for(const s of screens.status(uid).sharing)screens.stop(uid,s.id)
         ctx.daily?.onSessionLogout?.(uid)
+        preferences.purgeDerivedState?.(uid,{reason:'logout'})
         store.logout(id);setSession('');break
       case 'GET /api/screen':{
         if(req.headers['sec-fetch-site']&&!['same-origin','none'].includes(req.headers['sec-fetch-site']))fail(403,'دسترسی ندارید.')
@@ -449,6 +465,11 @@ export function createApp(env=process.env,opts={}){
       case 'POST /api/project/resume':return {id:agent.resume(uid,z.uuid().parse(body.turn)).id}
       case 'POST /api/experience':return ctx.experience.enable(uid,z.boolean().parse(body.enabled))
       case 'POST /api/experience/clear':return ctx.experience.clear(uid)
+      case 'POST /api/experience/pattern':return ctx.learnedPatterns.updatePattern(uid,field(80).parse(body.id),{
+        title:typeof body.title==='string'?body.title:undefined,
+        disabled:typeof body.disabled==='boolean'?body.disabled:undefined,
+        delete:body.delete===true,
+      })
       case 'GET /api/trust':return ctx.trust.status(uid)
       case 'POST /api/trust':return ctx.trust.configure(uid,body)
       case 'GET /api/pilot/telemetry':{
@@ -477,7 +498,7 @@ export function createApp(env=process.env,opts={}){
         if(['world','team'].includes(mode)&&(revision||body.alongside))fail(400,'این بررسی رو در یک پیام تازه شروع کن.')
         if(revision&&(!mode||body.alongside))fail(400,'برای تغییر پروژه، نسخهٔ قبلی رو انتخاب کن.')
         if(mode&&screen&&screen!=='computer')fail(400,'پروژه رو از گفت‌وگوی عادی یا کامپیوتر شخصی شروع کن.')
-        if(repoIntent(input)){
+        if(repoIntent(input)&&dev.parseDeveloperIntent({text:input}).kind!=='critique_or_question'){
           if(mode||screen||body.alongside||docs||groups?.length)fail(400,'درخواست مخزن رو از چت عادی بفرست.')
           return repos.start(uid,bot,input)
         }
@@ -489,7 +510,8 @@ export function createApp(env=process.env,opts={}){
           campaignId:typeof body.campaignId==='string'?body.campaignId.slice(0,80):null,
           clientRequestId:typeof body.clientRequestId==='string'?body.clientRequestId.slice(0,120):null,
           inputModality:body.inputModality==='voice'?'voice':'text',
-          dailyContext:body.dailyContext&&typeof body.dailyContext==='object'?body.dailyContext:null,
+          // T010: Never accept test/demo/world/fixture injection from untrusted production HTTP bodies!
+          dailyContext:allowTestInjection&&body.dailyContext&&typeof body.dailyContext==='object'?body.dailyContext:null,
           dailyCaseId:typeof body.dailyCaseId==='string'?body.dailyCaseId.slice(0,80):null,
         }
         const started=agent.start(uid,bot,input,careful,onServer,null,screen,mode,true,revision,['world','team'].includes(mode)?body.workflow:undefined,groups,docs,creatorOpts)
@@ -512,6 +534,7 @@ export function createApp(env=process.env,opts={}){
         const priorFact=memory.get(uid,forgetId)
         memory.forget(uid,forgetId)
         ctx.daily?.onMemoryForgotten?.(uid,priorFact)
+        preferences.purgeDerivedState?.(uid,{reason:'memory_forget',forgottenFactId:forgetId})
         break
       }
       case 'POST /api/devices/code':return devices.pairCode(uid)
@@ -630,7 +653,7 @@ export function createApp(env=process.env,opts={}){
       res.end(JSON.stringify({error:e.public?e.message:invalid?'اطلاعات واردشده رو بررسی کن.':'مشکلی پیش اومد. دوباره امتحان کن.'}))
     })
   })
-  server.on('close',()=>{clearInterval(timer);stopReminders();stopWatches();stopRoutines();repos.stop();stopCoding();stop();localApps.close();screens.close()})
+  server.on('close',()=>{clearInterval(timer);stopReminders();stopWatches();stopRoutines();stopDailyMonitors();repos.stop();stopCoding();stop();localApps.close();screens.close()})
   return {...ctx,dev,manager,creator,daily,agent,server}
 }
 if(import.meta.main){

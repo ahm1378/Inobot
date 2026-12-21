@@ -93,13 +93,70 @@ export function createDailyHttpRouter(ctx) {
       return sendJson(res, 200, { ok: true, caseId: out.caseRecord.id, card: out.caseRecord.card })
     }
 
-    const caseMatch = path.match(/^\/api\/daily\/cases\/([0-9a-fA-F-]{36})(?:\/(stop|steer))?$/)
+    if (req.method === 'POST' && path === '/api/daily/monitors/check-now') {
+      const parsed = z
+        .strictObject({
+          overrideTehranHour: z.number().int().min(0).max(23).nullable().optional(),
+        })
+        .parse(body || {})
+      const out = await daily.monitorDaemon.checkActiveMonitorsNow({
+        ownerUid: uid,
+        overrideTehranHour: parsed.overrideTehranHour ?? null,
+      })
+      return sendJson(res, 200, out)
+    }
+
+    const fileMatch = path.match(/^\/api\/daily\/files\/([0-9a-fA-F-]{36})$/)
+    if (req.method === 'GET' && fileMatch) {
+      const fileRow = daily.ledgers.getGeneratedFile(uid, fileMatch[1])
+      res.statusCode = 200
+      res.setHeader('Content-Type', fileRow.mime_type || 'application/pdf')
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${String(fileRow.filename || 'hamrah-packet.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')}"`,
+      )
+      res.setHeader('Content-Length', fileRow.content_blob.byteLength)
+      res.end(fileRow.content_blob)
+      return
+    }
+
+    const caseMatch = path.match(/^\/api\/daily\/cases\/([0-9a-fA-F-]{36})(?:\/(stop|steer|confirm-reminder))?$/)
     if (caseMatch) {
       const [, caseId, subAction] = caseMatch
       if (req.method === 'GET' && !subAction) {
         // Strict owner-only check: Admin 2 / other members get 404 (`DEV-A07`)!
         const c = daily.engine.getCase(uid, caseId)
         return sendJson(res, 200, { case: c })
+      }
+      if (req.method === 'POST' && subAction === 'confirm-reminder') {
+        const c = daily.engine.getCase(uid, caseId)
+        const parsed = z
+          .strictObject({
+            bot: z.string().min(1).max(60).optional(),
+            textFa: z.string().min(1).max(500).optional(),
+            targetTimestampMs: z.number().int().optional(),
+          })
+          .parse(body || {})
+        const prop = c.card?.proposedReminder || {}
+        const sched = daily.ledgers.confirmAndScheduleRealReminder(uid, {
+          bot: parsed.bot || null,
+          textFa: parsed.textFa || prop.textFa || c.title_fa,
+          targetTimestampMs: parsed.targetTimestampMs || prop.targetTimestampMs || null,
+        })
+        const updated = daily.engine.createOrUpdateCase({
+          caseId: c.id,
+          ownerUid: uid,
+          domain: c.domain,
+          titleFa: c.title_fa,
+          intentFrame: c.intent,
+          status: c.status,
+          summaryFa: c.summary_fa,
+          card: {
+            ...c.card,
+            reminderScheduled: sched,
+          },
+        })
+        return sendJson(res, 200, { ok: Boolean(sched.scheduled), reminder: sched, case: updated })
       }
       if (req.method === 'POST' && subAction === 'stop') {
         const c = daily.engine.getCase(uid, caseId)

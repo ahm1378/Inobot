@@ -19,6 +19,8 @@ const app = createApp({
   DATA_DIR: dataDir,
   BASE_URL: baseUrl,
   MAX_USERS: '64',
+  DAILY_LIVE_NETWORK: process.env.DAILY_LIVE_NETWORK || '0',
+  ALLOW_TEST_INJECTION: '1',
 })
 
 app.server.listen(port, '127.0.0.1', () => {

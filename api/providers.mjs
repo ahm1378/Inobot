@@ -1,7 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { z } from 'zod'
 import { outputLimit } from './budget.mjs'
 import { fail } from './store.mjs'
+
+export const ATTEMPT_SYMBOL = Symbol.for('hamrah.attempt')
 
 const endpoints = {
   openrouter: 'https://openrouter.ai/api/v1/chat/completions',
@@ -52,8 +55,13 @@ async function request(url, { key, body, signal, fetch, onUsage }) {
         continue
       }
       if ([400,401,402,403,404,429].includes(response?.status)) onUsage?.(0)
-      if (response?.status === 429) rateLimited(response)
-      httpError(response?.status)
+      try {
+        if (response?.status === 429) rateLimited(response)
+        httpError(response?.status)
+      } catch (err) {
+        if (err && typeof err === 'object') err.httpStatus = response?.status ?? null
+        throw err
+      }
     }
     try {
       const parts = []
@@ -81,8 +89,25 @@ const messageSchema = z.looseObject({
   tool_calls: z.array(callSchema).max(32).nullish(),
 })
 
-export async function complete({ onUsage, maxPrice, provider, key, model, messages, tools = [], project = false, deliberate = false, signal, fetch = globalThis.fetch }) {
+export async function complete({
+  onUsage,
+  onAttempt,
+  attemptId = randomUUID(),
+  traceId = null,
+  stage = 'inference',
+  maxPrice,
+  provider,
+  key,
+  model,
+  messages,
+  tools = [],
+  project = false,
+  deliberate = false,
+  signal,
+  fetch = globalThis.fetch,
+}) {
   if (!Object.hasOwn(endpoints, provider) || typeof model !== 'string' || !model.trim()) notConfigured()
+  const startedAt = Date.now()
   const body = { model, messages, max_tokens: outputLimit(project) }
   if(project && provider==='openrouter' && model.startsWith('deepseek/'))body.response_format={type:'json_object'}
   if (tools.length) body.tools = tools
@@ -92,24 +117,112 @@ export async function complete({ onUsage, maxPrice, provider, key, model, messag
     body.provider.sort = 'price'
     if (model.startsWith('deepseek/')) body.reasoning = project && !deliberate ? { enabled: false } : { effort: 'low' }
   }
-  const result = await request(endpoints[provider], { key, body, signal, fetch, onUsage })
+
+  let result
+  let usageSettled = false
+  const emitAttempt = (status, extra = {}) => {
+    if (typeof onAttempt !== 'function') return null
+    const usage = result?.usage || {}
+    const rawCost = usage.cost
+    const costKnown = typeof rawCost === 'number' && Number.isFinite(rawCost) && rawCost >= 0
+    const freeRejected = extra.freeRejected === true
+    const rec = {
+      attemptId,
+      traceId,
+      stage,
+      provider,
+      modelRequested: model,
+      modelUsed: typeof result?.model === 'string' ? result.model : null,
+      latencyMs: Math.max(0, Date.now() - startedAt),
+      tokenUsage: {
+        promptTokens: Number.isFinite(usage.prompt_tokens) ? usage.prompt_tokens : null,
+        completionTokens: Number.isFinite(usage.completion_tokens) ? usage.completion_tokens : null,
+        totalTokens: Number.isFinite(usage.total_tokens) ? usage.total_tokens : null,
+        cacheReadTokens: Number.isFinite(usage.prompt_tokens_details?.cached_tokens ?? usage.cache_read_input_tokens)
+          ? (usage.prompt_tokens_details?.cached_tokens ?? usage.cache_read_input_tokens)
+          : 0,
+        cacheWriteTokens: Number.isFinite(usage.prompt_tokens_details?.cache_write_tokens ?? usage.cache_creation_input_tokens)
+          ? (usage.prompt_tokens_details?.cache_write_tokens ?? usage.cache_creation_input_tokens)
+          : 0,
+      },
+      settledCostUsd: freeRejected ? 0 : costKnown ? rawCost : null,
+      costUnknown: !freeRejected && !costKnown,
+      settlementStatus: freeRejected
+        ? 'rejected_free'
+        : costKnown
+          ? status === 'ok'
+            ? 'settled'
+            : 'settled_billed_failure'
+          : 'unknown_reserved',
+      httpStatus: extra.httpStatus ?? 200,
+      finishReason: result?.choices?.[0]?.finish_reason ?? null,
+      status,
+    }
+    try {
+      onAttempt(rec)
+    } catch {}
+    return rec
+  }
+
+  try {
+    result = await request(endpoints[provider], {
+      key,
+      body,
+      signal,
+      fetch,
+      onUsage: c => {
+        if (c === 0) usageSettled = true
+        onUsage?.(c)
+      },
+    })
+  } catch (err) {
+    const httpStatus = err?.httpStatus ?? err?.status ?? null
+    const freeRejected = usageSettled && [400, 401, 402, 403, 404, 429].includes(httpStatus)
+    emitAttempt(signal?.aborted ? 'aborted' : freeRejected ? 'rejected_pre_inference' : 'transport_or_parse_error', {
+      httpStatus,
+      freeRejected,
+    })
+    throw err
+  }
+
   onUsage?.(result?.usage?.cost)
   const choice = result?.choices?.[0]
   const error = result?.error ?? choice?.error
-  if (error) httpError(error.code)
+  if (error) {
+    emitAttempt('provider_embedded_error', { httpStatus: error.code ?? 502 })
+    httpError(error.code)
+  }
   if (choice?.finish_reason==='length') {
+    emitAttempt('truncated_length')
     throw Object.assign(new Error('پاسخ به انتها نرسید. برای ادامه، درخواست رو به بخش‌های کوچک‌تر تقسیم کن.'),
       {public:true,status:502,truncated:true,priced:Number.isFinite(result?.usage?.cost)&&result.usage.cost>=0})
   }
-  if (['error', 'content_filter'].includes(choice?.finish_reason)) invalid()
+  if (['error', 'content_filter'].includes(choice?.finish_reason)) {
+    emitAttempt('filtered_or_choice_error')
+    invalid()
+  }
   // Keep opaque provider metadata (including signatures on Gemini calls) for the next turn.
   const parsed = messageSchema.safeParse(choice?.message)
-  if (!parsed.success) invalid()
+  if (!parsed.success) {
+    emitAttempt('invalid_schema')
+    invalid()
+  }
   const message = parsed.data
   const calls = message.tool_calls ?? []
-  if (!calls.length && !message.content?.trim()) invalid()
-  if (new Set(calls.map(call => call.id)).size !== calls.length) invalid()
-  return { ...message, content: message.content ?? null }
+  if (!calls.length && !message.content?.trim()) {
+    emitAttempt('empty_reply')
+    invalid()
+  }
+  if (new Set(calls.map(call => call.id)).size !== calls.length) {
+    emitAttempt('duplicate_tool_call_ids')
+    invalid()
+  }
+  const attemptMeta = emitAttempt('ok')
+  const out = { ...message, content: message.content ?? null }
+  if (attemptMeta) {
+    Object.defineProperty(out, ATTEMPT_SYMBOL, { value: attemptMeta, enumerable: false })
+  }
+  return out
 }
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/)

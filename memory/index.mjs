@@ -2,7 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { normalize, terms, entityKey } from './language.mjs'
 
 export const ENTITY_TYPES = Object.freeze(['person', 'organization', 'project', 'place', 'topic'])
-export const MEMORY_CATEGORIES = Object.freeze(['fact', 'standing_rule', 'preference', 'project', 'person', 'deadline'])
+export const MEMORY_CATEGORIES = Object.freeze([
+  'fact',
+  'standing_rule',
+  'preference',
+  'decision',
+  'commitment',
+  'habit',
+  'project',
+  'person',
+  'deadline',
+])
+export const TYPED_MEMORY_CLASSES = Object.freeze(['fact', 'preference', 'decision', 'commitment', 'habit'])
 const SELF = entityKey('person', 'من')
 const FACT = 'id, subject, predicate, object, subjectType, objectType, category, standing, source, sourceTurn, createdAt, updatedAt, expiresAt'
 const ACTIVE = '(expiresAt IS NULL OR expiresAt>?)'
@@ -326,4 +337,8 @@ export class MemoryGraph {
     assertOwner(userId)
     return this.#db.prepare('DELETE FROM memory_facts WHERE owner=?').run(userId).changes
   }
+}
+
+export function createMemory(storeOrDb) {
+  return new MemoryGraph(storeOrDb?.db || storeOrDb)
 }

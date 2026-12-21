@@ -12,6 +12,8 @@
 //     ("چطور با /repo کار کنم؟", "what does /agy do?"), and critiques/negations ("اجرا نکن، فقط نقدش کن")
 //     NEVER produce an executable intent (`executable: false`, `kind: 'critique_or_question'`).
 
+import { extractQuotedAndOuterText, analyzePersianUtterance } from '../../intelligence/normalize.mjs'
+
 const GITHUB_URL_RE = /https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git|\/|\s|$)/i
 const GITLAB_URL_RE = /https:\/\/gitlab\.com\/([A-Za-z0-9_./-]+?)(?:\.git|\/|\s|$)/i
 const UPLOAD_REF_RE = /\bupload:([a-f0-9-]{8,64})\b/i
@@ -20,19 +22,14 @@ const STATUS_ONLY_RE =
   /^(?:این\s+کار\s+|پروژه\s+|اون\s+|همون\s+)?(?:چی\s*شد|در\s*چه\s*حالیه|چه\s*خبر|وضعیت(?:ش)?\s*(?:چیه|چطوره)?|کجا\s*رسید|تمام\s*شد|تموم\s*شد|what(?:'s|\s+is)\s+the\s+status|status\??|how\s+is\s+it\s+going)\s*[؟?!.]*$/i
 
 const NEGATION_OR_CRITIQUE_RE =
-  /(?:اجرا\s*نکن|شروع\s*نکن|نساز|نفرست|به\s+antigravity\s+نده|نمی‌?خوام\s+اجرا|فقط\s+(?:نقد|بررسی\s+متن|توضیح|ترجمه)|این\s+مثال\s+را?\s+نقد\s+کن|چطور\s+(?:از|با|به)|چگونه\s+(?:از|با)|چیست[؟?]?|یعنی\s+چی|how\s+to\s+use\s+\/(?:repo|agy)|do\s+not\s+(?:run|execute|start)|only\s+critique|critique\s+this\s+example)/i
+  /(?:اجرا\s*نکن|شروع\s*نکن|نساز|به\s+(?:antigravity|آنتی‌?گرویتی|آنتی‌?گراویتی)\s+نده|نمی‌?خوام\s+اجرا|فقط\s+(?:نقد|بررسی\s+متن|توضیح|ترجمه|خلاصه(?:\s+می‌?خوام)?|پرامپت(?:ش)?(?:\s+رو)?\s+بده|متن(?:ش)?(?:\s+رو)?\s+بده)|این\s+مثال\s+را?\s+نقد\s+کن|چطور\s+(?:از|با|به)|چگونه\s+(?:از|با)|چرا\s+[\s\S]{0,60}?(?:باگ|خطا|ارور|مشکل|پیش\s+می‌?آد|پیش\s+میاد|اتفاق\s+می‌?افته)|علت\s+(?:این\s+)?(?:باگ|خطا|مشکل)|چیست[؟?]?|یعنی\s+چی|how\s+to\s+use\s+\/(?:repo|agy)|why\s+does\s+this\s+bug|do\s+not\s+(?:run|execute|start)|only\s+(?:critique|summarize|explain)|critique\s+this\s+example)/iu
 
 const CODING_ACTION_RE =
   /(?:باگ|خطا|تست|آزمون|اصلاح|درست\s*کن|پیاده(?:‌|\s*)سازی|بنویس|اضافه\s*کن|رفکتور|ریپو|مخزن|پچ|برنچ|ادامه\s*بده|همونو\s*ادامه|رویش\s*کار\s*کن|ببر\s*جلو|تکمیل\s*کن|fix|bug|implement|refactor|patch|test|continue\s+(?:it|that|working)|repository|repo\b)/i
 
 function stripQuotedAndFenced(rawText) {
-  return String(rawText || '')
-    .replace(/```[\s\S]*?```/g, ' ')
-    .split(/\r?\n/)
-    .filter(line => !/^\s*>/.test(line))
-    .filter(line => !/^\s*["«].*\/(?:repo|agy)\b.*["»]\s*$/i.test(line))
-    .join('\n')
-    .trim()
+  const { outerText } = extractQuotedAndOuterText(String(rawText || ''))
+  return outerText.replace(/\[نقل‌قول\]/gu, ' ').replace(/\s+/g, ' ').trim()
 }
 
 function hadQuotedCommand(rawText) {
@@ -132,7 +129,13 @@ export function parseDeveloperIntent(input = {}) {
   }
 
   const raw = String(text || '').trim()
+  const utterance = analyzePersianUtterance(raw)
   const unquoted = stripQuotedAndFenced(raw)
+  const constraints = {
+    forbidExternalSend: utterance.prohibitionClauses.some(c => c.prohibitionOperation === 'external_send'),
+    forbidExternalPublish: utterance.prohibitionClauses.some(c => c.prohibitionOperation === 'external_publish'),
+    forbidDeploy: utterance.prohibitionClauses.some(c => c.prohibitionOperation === 'deploy'),
+  }
 
   // Check quoted-command / critique / meta-question BEFORE slash or natural matching!
   if (
@@ -320,6 +323,8 @@ export function parseDeveloperIntent(input = {}) {
     rawGoal: goalText,
     sourceSpec,
     directives,
+    constraints,
+    hasExplicitSourceOrCommand: Boolean(sourceSpec || activeProject || selectedRun || replyTo),
     references: { replyTo, activeProject, selectedRun },
   }
 }

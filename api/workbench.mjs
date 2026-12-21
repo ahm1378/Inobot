@@ -7,6 +7,7 @@ import {z} from 'zod'
 import {makeSpec,combineSpec} from './documents.mjs'
 import {validFiles} from './forge.mjs'
 import {fail} from './store.mjs'
+import {scoreLiveToolMapForTurn} from './intelligence/capabilities.mjs'
 
 const define=(title,desc,schema,run)=>({title,desc,schema,run})
 const filename=z.string().min(5).max(95).regex(/^[\p{L}\d][\p{L}\d ._-]*\.(?:txt|csv|json|md|log)$/u).refine(n=>!n.includes('..'))
@@ -160,6 +161,7 @@ export function workTools(ctx,s,tools,signal){
       return {name,title,group,score}
     }).filter(t=>t.score).sort((a,b)=>b.score-a.score).slice(0,6)
     s.extraGroups=[...new Set([...(s.extraGroups||[]),...matches.map(r=>r.group)])]
+    s.toolRetrievalStage=Math.min(3,(s.toolRetrievalStage||1)+1)
     if(!matches.length&&tools.connection_status){
       s.extraGroups=[...new Set([...s.extraGroups,'connections'])]
       return {matches,available:groups,next:'No indexed match. For software access, use connection_status with the app name before answering. This does not rule out a connector or browser.'}
@@ -167,10 +169,39 @@ export function workTools(ctx,s,tools,signal){
     return {matches,available:groups}
   })
   tools.discover_tools=define('انتخاب ابزارهای مرتبط','Enable groups for this task as needed. '+groups.map(g=>g+': '+offered.filter(n=>category(n)===g).join(',')).join(' | '),z.strictObject({groups:z.array(z.enum(groups)).min(1).max(groups.length)}),
-    args=>{s.extraGroups=[...new Set([...(s.extraGroups||[]),...args.groups])];return {enabled:s.extraGroups}})
+    args=>{s.extraGroups=[...new Set([...(s.extraGroups||[]),...args.groups])];s.toolRetrievalStage=3;return {enabled:s.extraGroups}})
   return tools
 }
 export function selectedTools(s,tools){
+  if(!tools.discover_tools&&!s.stagedToolsEnabled)return tools
+  // Staged capability retrieval (`T037`): 5 -> 12 -> full authorized budget, including `s.screen` turns,
+  // while ALWAYS keeping `tool_search` and `discover_tools` callable!
+  if(s.stagedToolsEnabled){
+    const stage=s.toolRetrievalStage||(s.round>=2?2:1)
+    const cap=stage===1?5:stage===2?12:64
+    const softBoostNames=new Set()
+    for(const [groupName,,regex] of routes){
+      if(regex.test(s.input)){
+        for(const n of Object.keys(tools))if(category(n)===groupName)softBoostNames.add(n)
+      }
+    }
+    for(const grp of s.extraGroups||[]){
+      for(const n of Object.keys(tools))if(category(n)===grp)softBoostNames.add(n)
+    }
+    for(const obs of s.observations||[]){
+      if(obs?.tool)softBoostNames.add(obs.tool)
+    }
+    if(s.screen==='mac'){softBoostNames.add('mac_observe');softBoostNames.add('mac_action')}
+    if(s.screen==='browser'){softBoostNames.add('browser_open');softBoostNames.add('browser_read');softBoostNames.add('browser_follow')}
+    if(s.screen==='cloud'){softBoostNames.add('desk_inspect');softBoostNames.add('desk_write')}
+
+    const ranked=scoreLiveToolMapForTurn(s.input,tools,{softGroupBoosts:softBoostNames})
+    const chosen=new Set(ranked.slice(0,cap).map(r=>r.name))
+    for(const obs of s.observations||[])if(obs?.tool&&Object.hasOwn(tools,obs.tool))chosen.add(obs.tool)
+    if(Object.hasOwn(tools,'tool_search'))chosen.add('tool_search')
+    if(Object.hasOwn(tools,'discover_tools'))chosen.add('discover_tools')
+    return Object.fromEntries(Object.entries(tools).filter(([name])=>chosen.has(name)))
+  }
   if(!tools.discover_tools||s.screen)return tools
   const active=new Set(s.extraGroups||[])
   if(tools.connected_service?.keywords?.some(word=>word.toLowerCase().split(/[.\-_]/).some(

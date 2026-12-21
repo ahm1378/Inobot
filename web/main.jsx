@@ -263,10 +263,10 @@ function Turn({item:t,bot,apply,files,openComputer,openCoding,findConnection,act
     <div className="bubble" dir={direction(t.input)}>{t.project?.kind==='parallel'?<ParallelInput text={t.input}/>:visibleInput(t)}</div>
     <div className="reply"><div className="fill">
 
-      {(t.events.length>0||t.spend)&&<details className="receipt"><summary>{t.events.length>0?t.events.length.toLocaleString('fa-IR')+' مرحله':'هزینهٔ پیام'}</summary>
-        {t.spend&&<div className="row">هزینهٔ مدل مشترک · {t.spend.used.toLocaleString('fa-IR',{maximumFractionDigits:9})} دلار</div>}
-        {t.spend?.reserved>0&&<div className="row">در انتظار محاسبه · {t.spend.reserved.toLocaleString('fa-IR',{maximumFractionDigits:9})} دلار</div>}
-        {t.events.map((s,i)=><div className="row" key={i}><Check size={14}/>{s}</div>)}</details>}
+      {(t.events.length>0||t.spend)&&<details className="receipt" aria-label="شواهد و مراحل اجرا"><summary style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center'}}><span>{t.events.length>0?t.events.length.toLocaleString('fa-IR')+' مرحله و شاهد':'هزینهٔ پیام'}</span><small className="muted">مشاهده: <bdi>{times(t.updatedAt||t.created)}</bdi></small></summary>
+        {t.spend&&<div className="row" style={{flexWrap:'wrap'}}>هزینهٔ مدل مشترک · <bdi dir="ltr">${t.spend.used.toLocaleString('en-US',{maximumFractionDigits:6})}</bdi></div>}
+        {t.spend?.reserved>0&&<div className="row" style={{flexWrap:'wrap'}}>در انتظار تسویه · <bdi dir="ltr">${t.spend.reserved.toLocaleString('en-US',{maximumFractionDigits:6})}</bdi></div>}
+        {t.events.map((s,i)=><div className="row" style={{flexWrap:'wrap',overflowWrap:'anywhere'}} key={i}><Check size={14}/><bdi dir="auto">{s}</bdi></div>)}</details>}
       {t.project&&<Project item={t} {...{api,notify,sync,revise}}/>}
       {t.coding&&(!t.coding.pinned||!t.output||t.approval)&&<CodingProgress ticket={t.coding} api={api} onChange={sync}/>}
       {t.repo&&<RepoProgress item={t} api={api} sync={sync}/>}

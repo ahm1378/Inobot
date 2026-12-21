@@ -24,7 +24,7 @@ export function normalizeDigits(text) {
     .replace(/ك/gu, 'ک')
 }
 
-const META_QUESTION = /^(?:چطور|چگونه|چطوری|چرا|آیا|میشه توضیح|می‌شه توضیح|میتونی توضیح|می‌تونی توضیح|فقط توضیح|توضیح بده|آموزش بده|یاد بده|فرمولش)(?![\p{L}])|^(?:how\s+to|how\s+do\s+i|how\s+can\s+i|why|explain)\b|(?<![\p{L}])(?:چطور|چگونه|چطوری|نساز|اجرا نکن|ویرایش مهارت)(?![\p{L}])|\bhow\s+(?:to|do\s+i|can\s+i)\b/iu
+const META_QUESTION = /^(?:چطور|چگونه|چطوری|چرا|آیا|میشه توضیح|می‌شه توضیح|میتونی توضیح|می‌تونی توضیح|فقط توضیح|توضیح بده|آموزش بده|یاد بده|فرمولش)(?![\p{L}])|^(?:how\s+to|how\s+do\s+i|how\s+can\s+i|why|explain)\b|(?<![\p{L}])(?:چطور|چگونه|چطوری|نساز|اجرا نکن|ویرایش مهارت)(?![\p{L}])|فقط\s+(?:روش\s+(?:ساخت(?:ش)?|محاسبه(?:‌ش|‌اش)?|کار(?:ش)?)|فرمول(?:ش)?|توضیح(?:\s+بده)?)(?:\s+رو)?\s+(?:بگو|توضیح\s+بده|بده)|\b(?:how\s+(?:to|do\s+i|can\s+i)|explain\s+how\s+to\s+build)\b/iu
 const isMetaQuestion = text => typeof text === 'string' && META_QUESTION.test(normalizeDigits(text).trim())
 const EXPLICIT_SKILL_REPLAY = /(?:با (?:همون |همین )?مهارت|مهارت ذخیره|دوباره اجرا|همون روش|\breplay\b)/iu
 const GENERIC_RUN = /(?:با (?:همون |همین )?مهارت|مهارت ذخیره|دوباره اجرا|همون روش|حساب کن|محاسبه کن|بررسی کن|تطبیق بده|استخراج کن|خلاصه کن|گزارش بگیر|بگیر|اجرا کن|\brun\b|\bcompute\b|\bcheck\b)/iu
@@ -59,7 +59,7 @@ const OPERATION_PATTERNS = [
   ['filter', /\b(?:filter|where|above|below|over|under|greater\s+than|less\s+than|more\s+than|fewer\s+than|at\s+least|at\s+most|between|only|except|excluding|without)\b|[<>!]=\s*-?\d|[<>]\s*-?\d|(?<![\p{L}])(?:فیلتر|فقط|صرفا|صرفاً)(?![\p{L}])|(?:بالای|زیر|بیش(?:تر)?\s*از|کم(?:تر)?\s*از|بزرگ[\s\u200c]*تر(?:\s*یا\s*مساوی)?\s*از|کوچک[\s\u200c]*تر(?:\s*یا\s*مساوی)?\s*از|پایین[\s\u200c]*تر\s*از|فراتر\s*از|حداقل|لااقل|دست[\s\u200c]*کم|حداکثر|نهایتاً|نهایتا|تا\s+سقف|سقف|بین|برابر(?:\s*با)?|مساوی(?:\s*با)?)\s*-?\d|به[\s\u200c]*جز|بجز|غیر\s*از|بدون\s+[\p{L}]/iu],
   ['groupby', /\b(?:group\s*by|breakdown\s+by)\b|به[\s\u200c]*تفکیک|بر\s*اساس|گروه[\s\u200c]*بندی/iu],
   ['topk', /\b(?:top|bottom)\s*\d+|\d+\s*(?:تای|مورد)\s*(?:اول|آخر|برتر)/iu],
-  ['diff', /(?:^|[^A-Za-z])(?:diff|difference|variance|discrepancy|reconcil\w*|mismatch|balance|remaining|settlement)(?=$|[^A-Za-z])|(?<![\p{L}])(?:مغایرت|اختلاف|تفاوت|کسری|مانده|باقیمانده|باقی‌مانده|کسر|تسویه)(?![\p{L}])/iu],
+  ['diff', /(?:^|[^A-Za-z])(?:diff|difference|variance|discrepancy|reconcil\w*|mismatch|balance|remaining|settlement|net)(?=$|[^A-Za-z])|(?<![\p{L}])(?:مغایرت|اختلاف|تفاوت|کسری|مانده|باقیمانده|باقی‌مانده|کسر|تسویه|خالص)(?![\p{L}])|بعد\s+از\s+(?:کسر\s+)?مرجوعی/iu],
   ['percent', /\b(?:percent|percentage|ratio|share|growth|tax|tariff|duty|discount)\b|(?<![\p{L}])(?:درصد|نسبت|سهم|رشد|عوارض|مالیات|تخفیف)(?![\p{L}])/iu],
 ]
 
@@ -289,10 +289,64 @@ function extractUrls(input) {
   return valid.slice(0, 4)
 }
 
+function extractSemanticPrePostConditions(rawText) {
+  const prose = cleanIntentProse(rawText)
+  const units = new Set()
+  if (/(?<![\p{L}])(?:تومان|تومن)(?![\p{L}])|\btomans?\b/iu.test(prose)) units.add('toman')
+  if (/(?<![\p{L}])ریال(?![\p{L}])|\brials?\b|\birr\b/iu.test(prose)) units.add('rial')
+  if (/(?<![\p{L}])دلار(?![\p{L}])|\busd\b|\$/iu.test(prose)) units.add('usd')
+  if (/(?<![\p{L}])یورو(?![\p{L}])|\beur\b|€/iu.test(prose)) units.add('eur')
+  if (/(?<![\p{L}])(?:کیلو|کیلوگرم)(?![\p{L}])|\bkg\b/iu.test(prose)) units.add('kg')
+  if (/(?<![\p{L}])گرم(?![\p{L}])|\bgrams?\b/iu.test(prose)) units.add('gram')
+
+  const dates = new Set(prose.match(/\b1[34]\d{2}[/-]\d{1,2}[/-]\d{1,2}\b|\b20\d{2}-\d{2}-\d{2}\b/g) || [])
+  if (/(?<![\p{L}])دیروز(?![\p{L}])/u.test(prose)) dates.add('rel:yesterday')
+  if (/(?<![\p{L}])هفته\s+قبل(?![\p{L}])/u.test(prose)) dates.add('rel:last_week')
+  if (/(?<![\p{L}])ماه\s+قبل(?![\p{L}])/u.test(prose)) dates.add('rel:last_month')
+
+  const recipients = new Set()
+  for (const em of prose.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || []) {
+    recipients.add(em.toLowerCase())
+  }
+  for (const m of prose.matchAll(/(?:برای|خطاب\s+به|گیرنده[:\s]+)\s*([\p{L}\u200c]+(?:\s+[\p{L}\u200c]+){0,2})(?=\s+(?:در|به|با|از|توی|رو|را|حساب|محاسبه)|[،.؟!\n]|$)/gu)) {
+    const rec = m[1].replace(/\u200c/g, '').trim()
+    if (rec && !/^(?:همه|این|همین|همون|امروز|دیروز|ماه|سال|فایل)$/u.test(rec)) {
+      recipients.add(rec)
+    }
+  }
+
+  // Net-after-returns (`D34`) vs Gross-before-returns polarity
+  const basisPolarity =
+    /(?:قبل\s+از\s+(?:کسر\s+)?مرجوعی|بدون\s+کسر\s+مرجوعی|فروش\s+ناخالص|\bgross\s+sales\b)/iu.test(prose)
+      ? 'gross_before_returns'
+      : /(?:بعد\s+از\s+(?:کسر\s+)?مرجوعی|فروش\s+خالص|\bnet\s+sales\b)/iu.test(prose)
+        ? 'net_after_returns'
+        : null
+
+  const multiEntityCombined = /(?:[\p{L}]+\s+و\s+[\p{L}]+\s+با\s+هم|هر\s*دو\s+شعبه)/u.test(prose)
+
+  return { units, dates, recipients, basisPolarity, multiEntityCombined }
+}
+
+export function hasPrePostConditionConflict(queryText, skillText) {
+  const q = extractSemanticPrePostConditions(queryText)
+  const s = extractSemanticPrePostConditions(extractGoalHeadline(skillText))
+
+  if (q.units.size > 0 && s.units.size > 0 && !sameStringSet(q.units, s.units)) return true
+  if ((q.dates.size > 0 || s.dates.size > 0) && !sameStringSet(q.dates, s.dates)) return true
+  if ((q.recipients.size > 0 || s.recipients.size > 0) && !sameStringSet(q.recipients, s.recipients)) return true
+  if (q.basisPolarity && s.basisPolarity && q.basisPolarity !== s.basisPolarity) return true
+  if (q.basisPolarity === 'gross_before_returns' && !s.basisPolarity && /مرجوعی|returns/iu.test(skillText)) return true
+  if (q.multiEntityCombined !== s.multiEntityCombined) return true
+  return false
+}
+
 export function matchChatSkill({ input, skills, hasBrowser = false, hasGmail = false }) {
   if (typeof input !== 'string' || !Array.isArray(skills) || !skills.length) return null
   const trimmed = input.trim()
   if (!trimmed || isMetaQuestion(trimmed)) return null
+  skills = skills.filter(s => s && !s.quarantined && !s.disabled)
+  if (!skills.length) return null
 
   // Branch A: Structured CSV / JSON data pasted directly in ordinary chat
   let payload = null
@@ -317,6 +371,10 @@ export function matchChatSkill({ input, skills, hasBrowser = false, hasGmail = f
     const exactMatches = []
     const driftedMatches = []
     for (const skill of codeSkills) {
+      let skillIntentText = skill.input
+      try {
+        skillIntentText = extractChatDataPayload(skill.input)?.intentText || skill.input
+      } catch {}
       const diag = diagnoseSchemaCompatibility(skill.schema, inputSchema)
       const contractSchema = diag.status === 'exact' ? inputSchema : skill.schema
       const queryContract = compileTabularContract({
@@ -325,7 +383,7 @@ export function matchChatSkill({ input, skills, hasBrowser = false, hasGmail = f
         rows: payloadRows,
       })
       const liveSkillContract = compileTabularContract({
-        text: skill.input,
+        text: skillIntentText,
         schema: skill.schema,
         rows: payloadRows,
         code: skill.code || '',
@@ -339,18 +397,17 @@ export function matchChatSkill({ input, skills, hasBrowser = false, hasGmail = f
         queryContract.unit === null
 
       let boundParams
+      if (hasPrePostConditionConflict(payload.intentText, skillIntentText)) continue
       if (!pureExplicitReplay) {
+        if (!isGoalOperationCompatible(payload.intentText, skillIntentText)) continue
         const verdict = evaluateContractMatch({ queryContract, skillContract })
         if (!verdict.match) continue
         boundParams = verdict.params
-        if (skillContract.kind !== 'tabular_ast') {
-          if (!isGoalOperationCompatible(payload.intentText, skill.input)) continue
-          if (hasColumnTargetConflict(payload.intentText, skill.input, inputSchema)) continue
-          if (hasColumnTargetConflict(payload.intentText, skill.input, skill.schema)) continue
-        }
+        if (hasColumnTargetConflict(payload.intentText, skillIntentText, inputSchema)) continue
+        if (hasColumnTargetConflict(payload.intentText, skillIntentText, skill.schema)) continue
       }
 
-      const lexicalScore = similarity(queryTerms, domainTerms(skill.input))
+      const lexicalScore = similarity(queryTerms, domainTerms(skillIntentText))
       const score = !pureExplicitReplay && skillContract.kind === 'tabular_ast'
         ? Math.max(lexicalScore, 0.85)
         : lexicalScore

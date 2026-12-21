@@ -46,3 +46,84 @@ export function vetoed(raw,input){
       verdict.quote.length<=240&&input.includes(verdict.quote)
   }catch{return false}
 }
+
+/**
+ * Verified Delegation Envelope & Independent Output Verifier (`T039`, `contracts/evidence.md`).
+ * - Blocks delegation when the user asked ONLY for prompt/text authoring.
+ * - Preserves project & file references through to the exact approved executor (`0` silent failover).
+ * - Verifies output from independent artifact/test receipts rather than trusting the executor's prose report.
+ */
+export function prepareVerifiedDelegationEnvelope({
+  uid,
+  turnInput,
+  speechActs = [],
+  projectRef = null,
+  fileRefs = [],
+  requestedExecutor = null,
+  approvedExecutor = null,
+}) {
+  const textOnly =
+    speechActs.includes('author_text') ||
+    /(?:فقط\s+(?:پرامپت(?:ش)?|متن(?:ش)?)(?:\s+رو)?\s+بده|به\s+(?:آنتی‌?گرویتی|antigravity)\s+نده)/iu.test(
+      String(turnInput || ''),
+    )
+  if (textOnly) {
+    return {
+      allowed: false,
+      reason: 'authoring_only_retained_by_user',
+      silentFailover: false,
+    }
+  }
+  if (!approvedExecutor || !approvedExecutor.deviceId) {
+    return {
+      allowed: false,
+      reason: 'no_approved_executor',
+      silentFailover: false,
+    }
+  }
+  if (requestedExecutor?.deviceId && requestedExecutor.deviceId !== approvedExecutor.deviceId) {
+    return {
+      allowed: false,
+      reason: 'executor_device_mismatch',
+      silentFailover: false,
+    }
+  }
+  return {
+    allowed: true,
+    uid,
+    executorDeviceId: approvedExecutor.deviceId,
+    executorKind: approvedExecutor.kind || 'mac',
+    projectRef: projectRef ? String(projectRef) : null,
+    fileRefs: (fileRefs || []).map(String),
+    silentFailover: false,
+  }
+}
+
+export function verifyDelegatedExecutionResult({
+  envelope,
+  executorClaimedDone = false,
+  independentReceipts = [],
+}) {
+  if (!envelope?.allowed) {
+    return { verified: false, reason: 'invalid_envelope' }
+  }
+  const matchingReceipts = (independentReceipts || []).filter(
+    r =>
+      r &&
+      r.uid === envelope.uid &&
+      r.verified === true &&
+      (!envelope.projectRef || r.projectRef === envelope.projectRef),
+  )
+  if (matchingReceipts.length === 0) {
+    return {
+      verified: false,
+      executorClaimedDone,
+      reason: executorClaimedDone ? 'executor_claim_without_independent_proof' : 'incomplete',
+    }
+  }
+  return {
+    verified: true,
+    receiptCount: matchingReceipts.length,
+    receipts: matchingReceipts,
+  }
+}

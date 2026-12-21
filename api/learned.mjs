@@ -1,7 +1,7 @@
 // A skill runs only in Forge. No uploaded script is evaluated by the API.
 // The private payload is never part of a candidate's prompt or test files.
 import {isDeepStrictEqual as same} from 'node:util'
-import {createHash} from 'node:crypto'
+import {createHash,randomUUID} from 'node:crypto'
 import {codeSpec,codeCheck,skillWitness} from './world-code.mjs'
 import {publicCall,observe,digestSuite,disagreement} from './world-verify.mjs'
 import {validFiles} from './forge.mjs'
@@ -192,5 +192,178 @@ export async function askSkillStep({send,pause,now=Date.now,active,reserve}){
       active()
       if(!reserve())throw e
     }
+  }
+}
+
+/**
+ * Counterexample-Gated & Quarantine-Capable Learned Pattern Registry (`T071`, `contracts/evidence.md`).
+ *
+ * - Requires >= 1 positive example AND >= 2 negative counter-examples before `eligibleForAutoUse === true`.
+ * - Immediately quarantines any pattern on execution failure with one-click rollback/disable/delete.
+ * - Never persists `temporaryOverride` (`turn_only`) or leaks patterns across domains.
+ */
+export function createLearnedPatternRegistry(store, { now = Date.now } = {}) {
+  const { db, get, all, run } = store
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS intelligence_learned_patterns (
+      id TEXT PRIMARY KEY,
+      uid TEXT NOT NULL,
+      domain TEXT NOT NULL,
+      title TEXT NOT NULL,
+      source_turn TEXT,
+      positive_json TEXT NOT NULL,
+      negative_json TEXT NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('draft_needs_counterexamples','active','quarantined','disabled')),
+      quarantine_reason TEXT,
+      runs INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS idx_intel_patterns_uid_domain ON intelligence_learned_patterns(uid, domain, status);
+  `)
+
+  function hydrate(row) {
+    if (!row) return null
+    const positiveExamples = JSON.parse(row.positive_json || '[]')
+    const negativeCounterExamples = JSON.parse(row.negative_json || '[]')
+    return {
+      id: row.id,
+      uid: row.uid,
+      domain: row.domain,
+      title: row.title,
+      sourceTurn: row.source_turn,
+      positiveExamples,
+      negativeCounterExamples,
+      status: row.status,
+      quarantineReason: row.quarantine_reason,
+      runs: row.runs,
+      eligibleForAutoUse:
+        row.status === 'active' && positiveExamples.length >= 1 && negativeCounterExamples.length >= 2,
+      persistedTemporaryOverride: null,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }
+  }
+
+  function registerPattern(
+    uid,
+    {
+      domain = 'general',
+      title,
+      sourceTurn = null,
+      positiveExamples = [],
+      negativeCounterExamples = [],
+      temporaryOverride = null,
+    },
+  ) {
+    if (!uid || !title?.trim()) fail(400, 'عنوان الگوی یادگرفته‌شده الزامی است.')
+    const pos = (positiveExamples || []).map(s => String(s).trim()).filter(Boolean)
+    const neg = (negativeCounterExamples || []).map(s => String(s).trim()).filter(Boolean)
+    const meetsVerificationGate = pos.length >= 1 && neg.length >= 2
+    const status = meetsVerificationGate ? 'active' : 'draft_needs_counterexamples'
+    const id = `lpat_${randomUUID()}`
+    const ts = now()
+
+    // Note: `temporaryOverride` is deliberately NOT persisted to SQLite (`T071`: temporary overrides must never leak)!
+    void temporaryOverride
+
+    run(
+      `INSERT INTO intelligence_learned_patterns (
+        id, uid, domain, title, source_turn, positive_json, negative_json, status, quarantine_reason, runs, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?)`,
+      id,
+      uid,
+      String(domain || 'general').slice(0, 60),
+      String(title).trim().slice(0, 160),
+      sourceTurn || null,
+      JSON.stringify(pos),
+      JSON.stringify(neg),
+      status,
+      ts,
+      ts,
+    )
+    return hydrate(get('SELECT * FROM intelligence_learned_patterns WHERE id = ?', id))
+  }
+
+  function reportExecutionOutcome(uid, id, { ok, error = '' } = {}) {
+    const row = get('SELECT * FROM intelligence_learned_patterns WHERE id = ? AND uid = ?', id, uid)
+    if (!row) fail(404, 'الگو پیدا نشد.')
+    const ts = now()
+    if (ok === true) {
+      run(
+        'UPDATE intelligence_learned_patterns SET runs = runs + 1, updated_at = ? WHERE id = ? AND uid = ?',
+        ts,
+        id,
+        uid,
+      )
+    } else {
+      run(
+        `UPDATE intelligence_learned_patterns
+         SET status = 'quarantined', quarantine_reason = ?, updated_at = ?
+         WHERE id = ? AND uid = ?`,
+        String(error || 'خطا در اجرای الگو').slice(0, 240),
+        ts,
+        id,
+        uid,
+      )
+    }
+    return hydrate(get('SELECT * FROM intelligence_learned_patterns WHERE id = ? AND uid = ?', id, uid))
+  }
+
+  function getActivePatternsForDomain(uid, domain) {
+    return all(
+      `SELECT * FROM intelligence_learned_patterns
+       WHERE uid = ? AND domain = ? AND status = 'active'
+       ORDER BY updated_at DESC`,
+      uid,
+      String(domain || 'general'),
+    ).map(hydrate)
+  }
+
+  function listPatterns(uid) {
+    return all(
+      'SELECT * FROM intelligence_learned_patterns WHERE uid = ? ORDER BY updated_at DESC LIMIT 50',
+      uid,
+    ).map(hydrate)
+  }
+
+  function updatePattern(uid, id, patch = {}) {
+    const row = get('SELECT * FROM intelligence_learned_patterns WHERE id = ? AND uid = ?', id, uid)
+    if (!row) fail(404, 'الگوی ذخیره‌شده پیدا نشد.')
+    if (patch.delete === true) {
+      run('DELETE FROM intelligence_learned_patterns WHERE id = ? AND uid = ?', id, uid)
+      return { deleted: true, id }
+    }
+    const hydrated = hydrate(row)
+    const nextTitle = typeof patch.title === 'string' && patch.title.trim() ? patch.title.trim().slice(0, 160) : row.title
+    let nextStatus = row.status
+    if (patch.disabled === true) nextStatus = 'disabled'
+    else if (patch.disabled === false) {
+      nextStatus =
+        hydrated.positiveExamples.length >= 1 && hydrated.negativeCounterExamples.length >= 2
+          ? 'active'
+          : 'draft_needs_counterexamples'
+    }
+    run(
+      `UPDATE intelligence_learned_patterns
+       SET title = ?, status = ?, quarantine_reason = CASE WHEN ? = 'active' THEN NULL ELSE quarantine_reason END, updated_at = ?
+       WHERE id = ? AND uid = ?`,
+      nextTitle,
+      nextStatus,
+      nextStatus,
+      now(),
+      id,
+      uid,
+    )
+    return hydrate(get('SELECT * FROM intelligence_learned_patterns WHERE id = ? AND uid = ?', id, uid))
+  }
+
+  return {
+    registerPattern,
+    reportExecutionOutcome,
+    getActivePatternsForDomain,
+    listPatterns,
+    updatePattern,
   }
 }

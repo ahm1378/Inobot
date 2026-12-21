@@ -71,22 +71,109 @@ const cloudText={
 
 // Report only fixed labels scoped to this user. A bridge heartbeat is not a
 // successful provider invocation, and the owner studio is a separate route.
-export async function codingAccess(ctx,uid,{live=false}={}){
+// Four distinct readiness levels (`T035`, `contracts/evidence.md`):
+//   1. `installed`
+//   2. `authenticated` (independent of server `ctx.forge`!)
+//   3. `workspaceReady`
+//   4. `projectAuthorized`
+export async function codingAccess(ctx,uid,{live=false,targetDevice=null,accountHint=null}={}){
+  const ts = typeof ctx.now === 'function' ? ctx.now() : Date.now()
+  const level = (state, observedAt = state === 'unknown' ? null : ts) => ({ state, observedAt })
+
   let local='unknown',cloud='unknown',ownerStudio=false
   try{local=localState(ctx,uid)}catch{}
-  // Only a user-authored check can reach the Mac. A stale heartbeat, the
-  // owner's server login or an installed executable alone are insufficient.
-  if(live&&local==='selected'&&ctx.localApps){
-    const observed=await ctx.localApps.inspect(uid,'antigravity',{selectedOnly:true})
-    const confirmed=observed?.state==='ready'&&observed.kind==='cli'&&localState(ctx,uid)==='selected'&&!!ctx.forge
-    const answer=confirmed?'آره، به Antigravity روی مکت وصلم. ورودت رو همین الان چک کردم. چه کاری بهش بسپارم؟'
-      :observed?.state==='signed_out'?'به مکت وصلم. Antigravity ورود فعال گزارش نکرد. توی ترمینال مک وارد حساب شو و دوباره ازم بپرس.'
-      :observed?.state==='not_found'?'به مک وصلم ولی ابزار ترمینال Antigravity رو پیدا نکردم.'
-      :'مک قبلاً وصل شده، ولی الان نتونستم ورود به Antigravity رو تأیید کنم. وضعیت اتصال مک رو بررسی کن.'
-    return {answer,local,verified:confirmed}
-  }
   try{cloud=cloudState(await ctx.cloudCoding.inspect(uid))}catch{}
   try{ownerStudio=studioAccount(ctx,uid)==='owner'}catch{}
+
+  // 1. Explicit Server / Cloud query (`P08`: "روی سرور آنتی‌گرویتی وصله؟") — Mac default NEVER hijacks server answers (`T034`)!
+  if(targetDevice==='server'){
+    const cloudVerified = cloud === 'selected' || cloud === 'connected' || ownerStudio
+    const readinessLevels = {
+      installed: level(cloud === 'disabled' ? 'failed' : cloud === 'unknown' && !ownerStudio ? 'unknown' : 'verified'),
+      authenticated: level(cloudVerified ? 'verified' : cloud === 'disconnected' ? 'failed' : 'unknown'),
+      workspaceReady: level(ctx.forge ? 'verified' : 'unknown'),
+      projectAuthorized: level(ctx.activeProjectAuthorized ? 'verified' : 'not_selected'),
+    }
+    const studioNote = ownerStudio ? ' روی سرور هم Antigravity برای پروژه‌های نرم‌افزاری فعاله.' : ''
+    const answer = cloudVerified
+      ? `روی سرور همراه: ${cloudText[cloud]}${studioNote}`
+      : `روی سرور همراه هنوز حساب Antigravity فعالی تأیید نشده (${cloudText[cloud]}). وضعیت مک شخصی جداست و جایگزین سرور نشد.`
+    return {
+      answer,
+      local,
+      cloud,
+      ownerStudio,
+      verified: cloudVerified,
+      targetDevice: 'server',
+      accountHint,
+      silentFailover: false,
+      readinessLevels,
+    }
+  }
+
+  // 2. Explicit Mac query (`P07`: "آنتی‌گرویتی روی مکم وصله؟") or live check when Mac is selected
+  if(targetDevice==='mac' && (local==='offline' || local==='unpaired' || local==='unknown')){
+    const readinessLevels = {
+      installed: level('unknown'),
+      authenticated: level('unknown'),
+      workspaceReady: level(local === 'offline' ? 'failed' : 'unknown'),
+      projectAuthorized: level('not_selected'),
+    }
+    return {
+      answer: `${localText[local]} به سرور یا دستگاه دیگری سوییچ نکردم.`,
+      local,
+      cloud,
+      ownerStudio,
+      verified: false,
+      targetDevice: 'mac',
+      accountHint,
+      silentFailover: false,
+      readinessLevels,
+    }
+  }
+
+  // Only a user-authored check can reach the Mac. A stale heartbeat, the
+  // owner's server login or an installed executable alone are insufficient.
+  // Note (`T035`): Mac CLI login verification is independent of server `ctx.forge`!
+  if(live&&(local==='selected'||(targetDevice==='mac'&&local==='online'))&&ctx.localApps){
+    const observed=await ctx.localApps.inspect(uid,'antigravity',{selectedOnly:local==='selected'})
+    const currentLocal = localState(ctx,uid)
+    const cliInstalled = observed?.state === 'ready' || observed?.state === 'signed_out'
+    const cliAuthed = observed?.state === 'ready' && observed.kind === 'cli'
+    const routeSelected = currentLocal === 'selected'
+    const confirmed = cliAuthed && routeSelected
+
+    const readinessLevels = {
+      installed: level(cliInstalled ? 'verified' : observed?.state === 'not_found' ? 'failed' : 'unknown'),
+      authenticated: level(cliAuthed ? 'verified' : observed?.state === 'signed_out' ? 'failed' : 'unknown'),
+      workspaceReady: level(routeSelected ? 'verified' : currentLocal === 'online' ? 'not_selected' : 'failed'),
+      projectAuthorized: level(ctx.activeProjectAuthorized ? 'verified' : 'not_selected'),
+    }
+
+    const answer=confirmed?'آره، به Antigravity روی مکت وصلم. ورودت رو همین الان چک کردم. چه کاری بهش بسپارم؟'
+      :cliAuthed&&!routeSelected?'ابزار Antigravity روی مکت نصب و وارد حسابه، ولی هنوز در بخش «کدنویسی» به عنوان مسیر فعال انتخاب نشده.'
+      :observed?.state==='signed_out'?'به مکت وصلم و ابزار نصب شده، ولی Antigravity ورود فعال گزارش نکرد. توی ترمینال مک وارد حساب شو و دوباره ازم بپرس.'
+      :observed?.state==='not_found'?'به مک وصلم ولی ابزار ترمینال Antigravity رو پیدا نکردم.'
+      :'مک قبلاً وصل شده، ولی الان نتونستم ورود به Antigravity رو تأیید کنم. وضعیت اتصال مک رو بررسی کن.'
+    return {
+      answer,
+      local: currentLocal,
+      cloud,
+      ownerStudio,
+      verified: confirmed,
+      targetDevice: targetDevice || 'mac',
+      accountHint,
+      silentFailover: false,
+      readinessLevels,
+    }
+  }
+
+  const readinessLevels = {
+    installed: level(local === 'selected' || local === 'online' ? 'verified' : 'unknown'),
+    authenticated: level(cloud === 'selected' || cloud === 'connected' ? 'verified' : 'unknown'),
+    workspaceReady: level(local === 'selected' || cloud === 'selected' ? 'verified' : 'not_selected'),
+    projectAuthorized: level(ctx.activeProjectAuthorized ? 'verified' : 'not_selected'),
+  }
   const studio=ownerStudio?' روی سرور هم Antigravity جداگانه برای پروژه‌های نرم‌افزاری تنظیم شده.':''
   const next=local==='selected'
     ? 'برای شروع بنویس «بسپار به آنتی‌گرویتی» و کارت رو توضیح بده.'
@@ -94,5 +181,18 @@ export async function codingAccess(ctx,uid,{live=false}={}){
     : 'برای راه‌اندازی روی مک همین‌جا «اتصال Antigravity» رو بزن.'
   const answer=localText[local]+' '+cloudText[cloud]+studio+
     '\n\nاین اتصال دسترسی آزاد به ترمینال نمی‌ده. '+next
-  return {answer,local,cloud,ownerStudio}
+  if(!live&&!targetDevice&&!accountHint){
+    return {answer,local,cloud,ownerStudio}
+  }
+  return {
+    answer,
+    local,
+    cloud,
+    ownerStudio,
+    verified: false,
+    targetDevice,
+    accountHint,
+    silentFailover: false,
+    readinessLevels,
+  }
 }

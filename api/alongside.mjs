@@ -26,6 +26,17 @@ const changes=/(?:^| )(?:متوقفش? کن|لغوش? کن|پاکش? کن|حذف
 const consent=/^(?:تأیید|تایید|تأیید می ?کنم|تایید می ?کنم|رد کن|اجازه می ?دم|انجامش? بده|ادامه بده|approve|confirm|reject|continue|go ahead|do it)$/u
 const acknowledgement=/^(?:باشه|باش|اوکی|فهمیدم|متوجه شدم|خب|عالیه?|حله|درسته|آره|بله|نه|ok(?:ay)?|got it|sure|yes|no|👍|✅)$/u
 
+export function classifyAlongsideKind(input) {
+  const text = normalize(String(input || '')).replaceAll('’', "'").replace(/[.!?؟،,]+/gu, ' ').trim().replace(/ +/g, ' ')
+    .replace(/^(?:سلام|درود|hello|hi|hey|لطفا|please) /u, '')
+  const q = text.replace(/^الان /u, '')
+  if (changes.test(text) || consent.test(text)) return 'steer_or_approval_redirect'
+  if (estimate.test(q)) return 'time_estimate'
+  if (progress.some(p => p.test(q))) return 'status_progress'
+  if (acknowledgement.test(text)) return 'acknowledgement'
+  return 'independent_side_question'
+}
+
 function quickReply(input,active,en){
   const text=normalize(input).replaceAll('’',"'").replace(/[.!?؟،,]+/gu,' ').trim().replace(/ +/g,' ')
     .replace(/^(?:سلام|درود|hello|hi|hey|لطفا|please) /u,'')
@@ -58,12 +69,14 @@ export function createAlongside({store,ask,signature,preferences,inspect}){
   const {get,run}=store
   return function start(uid,bot,input,parent,onServer=false){
     if(!safe(input,2000)||typeof onServer!=='boolean')fail(400,'پیامت رو بدون رمز یا کلید و در حداکثر ۲۰۰۰ نویسه بفرست.')
-    const active=typeof parent?.id==='string'&&get(`SELECT t.status,t.stage,json_array_length(t.events) AS steps
+    const active=typeof parent?.id==='string'&&get(`SELECT t.id,t.status,t.stage,t.steering,json_array_length(t.events) AS steps
       FROM turns t JOIN bots b ON b.uid=t.uid AND b.id=t.bot
       WHERE t.id=? AND t.uid=? AND t.bot=? AND t.status IN ('running','waiting','remote')
         AND (t.status<>'waiting' OR t.until IS NULL OR t.until>?)`,parent.id,uid,bot,Date.now())
     if(!active)fail(409,'این کار دیگه در جریان نیست.')
     input=input.trim()
+    const alongsideKind=classifyAlongsideKind(input)
+    const parentSteeringSnapshot=active.steering||null
     const en=/[a-z]/i.test(input)&&!/[\u0600-\u06ff]/u.test(input)
     const connection=inspect&&connectionIntent(input)
     const quick=!connection&&(quickReply(input,active,en)||preferences?.respond?.(uid,input))
@@ -79,10 +92,12 @@ export function createAlongside({store,ask,signature,preferences,inspect}){
       WHERE id=? AND uid=? AND bot=? AND status='replying'`,status,output,id,uid,bot)
     if(quick){
       finish('done',quick)
-      return {id,task:Promise.resolve()}
+      return {id,kind:alongsideKind,parentSteeringSnapshot,task:Promise.resolve()}
     }
 
     // Let the caller install this reply's independent abort controller first.
+    // Note: `finish` updates ONLY `WHERE id = <alongside turn id> AND status = 'replying'` —
+    // it NEVER writes to `parent.id`, so a late side-question reply can never overwrite a newer steered plan (`T030`, `D09`)!
     const task=Promise.resolve().then(async()=>{
       if(connection)return finish('done',(await inspect(uid,connection)).answer)
       const prefs=(preferences?.context(uid)??[]).filter(p=>safe(p,240)).slice(0,8)
@@ -95,6 +110,6 @@ export function createAlongside({store,ask,signature,preferences,inspect}){
       if(unsupported.test(normalize(answer).replaceAll('’',"'")))throw Error()
       finish('done',answer)
     }).catch(()=>finish('failed',en?'I couldn’t answer this message.':'نتونستم به این پیام جواب بدم.'))
-    return {id,task}
+    return {id,kind:alongsideKind,parentSteeringSnapshot,task}
   }
 }

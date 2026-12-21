@@ -161,8 +161,52 @@ function isUserAuthoredExactUrlCall(state,next){
   return checkUrl(next.args?.url)
 }
 export function observeToolTaint(state,toolName){
-  if(PRIVATE_SOURCE_TOOLS.has(toolName))state.privateReadSeen=true
+  if(PRIVATE_SOURCE_TOOLS.has(toolName)){
+    state.privateReadSeen=true
+    tagPersonalProvenance(state,{originKind:'private_tool',sourceId:toolName})
+  }
   if(EXTERNAL_CONTENT_TOOLS.has(toolName))state.externalReadSeen=true
+}
+
+/**
+ * Compositional Personal-Data Provenance Tagging & Zero-Exfiltration Gate (`T045`, `data-model.md`).
+ * Every personal record entering turn context carries its provenance tag. Unconsented export to
+ * public search, external embedding services, or another user account is strictly zero (`allowed: false`).
+ */
+export function tagPersonalProvenance(state, { originKind = 'memory', sourceId = 'unknown', ownerUid = null } = {}) {
+  if (!state || typeof state !== 'object') return
+  const tags = (state.provenanceTags ??= [])
+  tags.push({
+    originKind: String(originKind),
+    sourceId: String(sourceId),
+    ownerUid: ownerUid || state.uid || null,
+  })
+  state.privateReadSeen = true
+  return tags
+}
+
+export function guardPersonalDataOutbound(
+  state,
+  {
+    destinationKind, // 'public_search' | 'external_embedding' | 'other_account' | 'same_owner_private'
+    destinationUid = null,
+    explicitUserTransferApproval = false,
+  } = {},
+) {
+  const tainted =
+    hasPrivateTaint(state) || (Array.isArray(state?.provenanceTags) && state.provenanceTags.length > 0)
+  if (!tainted) return { allowed: true, tainted: false }
+
+  if (destinationUid && state?.uid && destinationUid !== state.uid && !explicitUserTransferApproval) {
+    return { allowed: false, tainted: true, reason: 'cross_account_transfer_blocked' }
+  }
+  if (
+    ['public_search', 'external_embedding', 'other_account'].includes(destinationKind) &&
+    !explicitUserTransferApproval
+  ) {
+    return { allowed: false, tainted: true, reason: `exfiltration_blocked_${destinationKind}` }
+  }
+  return { allowed: true, tainted: true }
 }
 
 export function createTrust(store,{now=Date.now}={}){

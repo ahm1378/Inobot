@@ -120,5 +120,50 @@ export function createArtifacts(store) {
     res.end(text)
   }
 
-  return { capture, publish, list, attach, file, download }
+  /**
+   * Verifies every produced deliverable by owner, readability (decryption + non-empty UTF-8),
+   * creation version, and coverage of `requestedFiles` (`T052`, `contracts/evidence.md`).
+   * Never marks partial deliverables as complete!
+   */
+  function verifyDeliverableSet(uid, turn, { requestedFiles = [] } = {}) {
+    if (!uuid.safeParse(turn).success) fail(400, 'شناسهٔ پیام معتبر نیست.')
+    const turnOwner = get('SELECT uid FROM turns WHERE id = ?', turn)
+    if (!turnOwner || turnOwner.uid !== uid) {
+      fail(404, 'این پیام یا خروجی‌های آن متعلق به حساب فعلی نیست.')
+    }
+    const stored = list(uid, turn)
+    const verifiedFiles = []
+    const corruptedFiles = []
+    for (const item of stored) {
+      try {
+        const opened = file(uid, item.id)
+        if (typeof opened.text === 'string' && opened.text.trim().length > 0 && opened.text.isWellFormed()) {
+          verifiedFiles.push(opened.name)
+        } else {
+          corruptedFiles.push(item.name)
+        }
+      } catch {
+        corruptedFiles.push(item.name)
+      }
+    }
+    const verifiedSet = new Set(verifiedFiles)
+    const expected = Array.isArray(requestedFiles) ? requestedFiles : []
+    const missingFiles = expected.filter(f => !verifiedSet.has(f))
+    const complete = corruptedFiles.length === 0 && missingFiles.length === 0 && (expected.length === 0 ? verifiedFiles.length > 0 : true)
+
+    return {
+      complete,
+      deliveryStatus: complete
+        ? 'complete_verified'
+        : verifiedFiles.length > 0
+          ? 'partial_ready'
+          : 'none_ready',
+      verifiedFiles,
+      missingFiles,
+      corruptedFiles,
+      versionCount: stored.length,
+    }
+  }
+
+  return { capture, publish, list, attach, file, download, verifyDeliverableSet }
 }

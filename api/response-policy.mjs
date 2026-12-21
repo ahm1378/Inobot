@@ -98,3 +98,39 @@ export function handoffFailure(input,final){
     return matches(deferral,line)
   })
 }
+
+const UNGROUNDED_INABILITY_RE =
+  /(?:دسترسی\s+ندارم|نمی[\s‌]?تونم\s+(?:وصل|متصل)|نمی[\s‌]?توانم\s+(?:وصل|متصل)|امکان\s+اتصال\s+ندارم|\b(?:cannot|can't|do\s+not\s+have)\s+(?:connect|access)\b)/iu
+
+/**
+ * Action-vs-Text & Capability-Grounded Inability Policy (`T056`, `contracts/conversation.md`).
+ * - Blocks copy-paste command deferral when execution was requested and is authorized.
+ * - Allows direct inline text delivery when the user asked ONLY for text (`adviceOnly`).
+ * - Requires a real capability/connection inspection receipt before claiming inability to connect/access.
+ */
+export function enforceActionAndCapabilityHonesty({
+  input,
+  draftReply,
+  executionAuthorized = false,
+  capabilityChecked = false,
+}) {
+  const textOnlyRequested = adviceOnly(input)
+  if (textOnlyRequested) {
+    return { ok: true, mode: 'direct_text', violation: null }
+  }
+  if (executionAuthorized && handoffFailure(input, draftReply)) {
+    return {
+      ok: false,
+      mode: 'execute',
+      violation: 'copy_paste_deferral_when_executable',
+    }
+  }
+  if (!capabilityChecked && UNGROUNDED_INABILITY_RE.test(String(draftReply || ''))) {
+    return {
+      ok: false,
+      mode: 'inspect_capability_first',
+      violation: 'ungrounded_inability_without_capability_check',
+    }
+  }
+  return { ok: true, mode: executionAuthorized ? 'execute' : 'assist', violation: null }
+}

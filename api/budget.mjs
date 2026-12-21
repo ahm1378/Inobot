@@ -56,6 +56,30 @@ export function createBudget(db, { env = process.env } = {}) {
   if(!db.prepare('PRAGMA table_info(budget_requests)').all().some(column=>column.name==='turn'))
     db.exec('ALTER TABLE budget_requests ADD COLUMN turn TEXT')
   db.exec('CREATE INDEX IF NOT EXISTS budget_by_turn ON budget_requests(uid,turn)')
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS budget_attempts (
+      attempt_id TEXT PRIMARY KEY,
+      reservation_id TEXT,
+      uid TEXT NOT NULL,
+      turn TEXT,
+      month TEXT NOT NULL,
+      stage TEXT NOT NULL,
+      model_requested TEXT NOT NULL,
+      model_used TEXT,
+      prompt_tokens INTEGER,
+      completion_tokens INTEGER,
+      cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+      cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+      latency_ms INTEGER NOT NULL DEFAULT 0,
+      billed_nano INTEGER,
+      auxiliary_nano INTEGER NOT NULL DEFAULT 0,
+      cost_unknown INTEGER NOT NULL DEFAULT 0,
+      settlement_status TEXT NOT NULL,
+      status TEXT NOT NULL,
+      created INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS budget_attempts_by_owner ON budget_attempts(uid, month, turn);
+  `)
   const totals = db.prepare(`
     SELECT COALESCE(SUM(cost), 0) used, COALESCE(SUM(hold) FILTER (WHERE cost IS NULL), 0) reserved
     FROM budget_requests WHERE uid=? AND month=?
@@ -117,5 +141,109 @@ export function createBudget(db, { env = process.env } = {}) {
     const index=new Map(rows.map(r=>[r.turn,{used:r.used/NANO,reserved:r.reserved/NANO}]))
     return turns.map(t=>index.has(t.id)?{...t,spend:index.get(t.id)}:t)
   }
-  return { reserve, settle, summary, attach }
+
+  function usdToNanoOrNull(cost) {
+    if (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0) return null
+    const [digits, power = '0'] = String(cost).split('e')
+    const actual = Math.ceil(Number(`${digits}e${Number(power) + 9}`))
+    return Number.isSafeInteger(actual) ? actual : null
+  }
+
+  // Record a zero-PII attempt row (`T005`, `T006`, `contracts/economics.md`).
+  // Duplicate `attemptId` calls are ignored (`INSERT OR IGNORE`) so retries/late callbacks never double-count.
+  function recordAttempt(uid, attempt = {}) {
+    checkOwner(uid)
+    const attemptId = typeof attempt.attemptId === 'string' && attempt.attemptId.trim() ? attempt.attemptId : randomUUID()
+    const billedNano = usdToNanoOrNull(attempt.settledCostUsd)
+    const auxNano = usdToNanoOrNull(attempt.auxiliaryCostUsd ?? 0) ?? 0
+    const costUnknown = attempt.costUnknown === true || (billedNano === null && attempt.settlementStatus !== 'rejected_free') ? 1 : 0
+    const res = db.prepare(`
+      INSERT OR IGNORE INTO budget_attempts (
+        attempt_id, reservation_id, uid, turn, month, stage, model_requested, model_used,
+        prompt_tokens, completion_tokens, cache_read_tokens, cache_write_tokens,
+        latency_ms, billed_nano, auxiliary_nano, cost_unknown, settlement_status, status, created
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      attemptId,
+      typeof attempt.reservationId === 'string' ? attempt.reservationId : null,
+      uid,
+      typeof attempt.turn === 'string' ? attempt.turn : null,
+      monthUTC(),
+      String(attempt.stage || 'inference').slice(0, 60),
+      String(attempt.modelRequested || 'unknown').slice(0, 180),
+      typeof attempt.modelUsed === 'string' ? attempt.modelUsed.slice(0, 180) : null,
+      Number.isSafeInteger(attempt.tokenUsage?.promptTokens) ? attempt.tokenUsage.promptTokens : null,
+      Number.isSafeInteger(attempt.tokenUsage?.completionTokens) ? attempt.tokenUsage.completionTokens : null,
+      Number.isSafeInteger(attempt.tokenUsage?.cacheReadTokens) ? attempt.tokenUsage.cacheReadTokens : 0,
+      Number.isSafeInteger(attempt.tokenUsage?.cacheWriteTokens) ? attempt.tokenUsage.cacheWriteTokens : 0,
+      Number.isFinite(attempt.latencyMs) ? Math.max(0, Math.round(attempt.latencyMs)) : 0,
+      billedNano,
+      auxNano,
+      costUnknown,
+      String(attempt.settlementStatus || (costUnknown ? 'unknown_reserved' : 'settled')).slice(0, 40),
+      String(attempt.status || 'ok').slice(0, 40),
+      Date.now(),
+    )
+    return res.changes === 1
+  }
+
+  // Two-column economic report (`directBilledUsd` vs `allocatedFullCostUsd`).
+  // Never coerces unknown costs to 0: if any hold/attempt is unsettled, `exactCostKnown` is false and `directBilledUsd` is reported alongside `unsettledReservedUsd` and `unknownAttemptsCount` (`contracts/economics.md`).
+  function ledgerReport(uid, { turn = null, month = monthUTC(), allocatedInfraShareUsd = 0, billingFeeRate = 0.055 } = {}) {
+    checkOwner(uid)
+    const reqFilter = turn ? 'uid=? AND turn=?' : 'uid=? AND month=?'
+    const reqArg = turn || month
+    const reqTotals = db.prepare(`
+      SELECT
+        COUNT(*) AS reservationsCount,
+        COALESCE(SUM(cost), 0) AS settledNano,
+        COALESCE(SUM(hold) FILTER (WHERE cost IS NULL), 0) AS unsettledHoldNano,
+        COUNT(*) FILTER (WHERE cost IS NULL) AS unsettledCount
+      FROM budget_requests WHERE ${reqFilter}
+    `).get(uid, reqArg)
+
+    const attTotals = db.prepare(`
+      SELECT
+        COUNT(*) AS attemptsCount,
+        COALESCE(SUM(billed_nano), 0) AS attemptBilledNano,
+        COALESCE(SUM(auxiliary_nano), 0) AS auxiliaryNano,
+        COUNT(*) FILTER (WHERE cost_unknown = 1) AS unknownAttemptsCount,
+        COALESCE(SUM(prompt_tokens), 0) AS promptTokens,
+        COALESCE(SUM(completion_tokens), 0) AS completionTokens,
+        COALESCE(SUM(cache_read_tokens), 0) AS cacheReadTokens,
+        COALESCE(SUM(cache_write_tokens), 0) AS cacheWriteTokens
+      FROM budget_attempts WHERE ${reqFilter}
+    `).get(uid, reqArg)
+
+    // Use settled reservation total (or attemptBilledNano when non-pool attempts were logged) without ever double-counting reservation + attempt!
+    const settledModelNano = Math.max(reqTotals.settledNano, attTotals.attemptBilledNano)
+    const hasUnknown = reqTotals.unsettledCount > 0 || attTotals.unknownAttemptsCount > 0
+    const infraUnknown = allocatedInfraShareUsd === null || !Number.isFinite(allocatedInfraShareUsd)
+
+    const knownDirectUsd = settledModelNano / NANO
+    const auxiliaryUsd = attTotals.auxiliaryNano / NANO
+    const unsettledReservedUsd = reqTotals.unsettledHoldNano / NANO
+
+    return {
+      exactCostKnown: !hasUnknown && !infraUnknown,
+      directBilledUsd: hasUnknown ? null : knownDirectUsd,
+      knownDirectBilledUsd: knownDirectUsd,
+      allocatedFullCostUsd:
+        hasUnknown || infraUnknown
+          ? null
+          : Number((knownDirectUsd * (1 + billingFeeRate) + auxiliaryUsd + allocatedInfraShareUsd).toFixed(9)),
+      unsettledReservedUsd,
+      unsettledReservationsCount: reqTotals.unsettledCount,
+      unknownAttemptsCount: attTotals.unknownAttemptsCount,
+      attemptsCount: attTotals.attemptsCount,
+      tokenSummary: {
+        promptTokens: attTotals.promptTokens,
+        completionTokens: attTotals.completionTokens,
+        cacheReadTokens: attTotals.cacheReadTokens,
+        cacheWriteTokens: attTotals.cacheWriteTokens,
+      },
+    }
+  }
+
+  return { reserve, settle, summary, attach, recordAttempt, ledgerReport }
 }

@@ -60,6 +60,7 @@ export async function createAndVerifySanitizedPdf({
   return {
     ok: leakedSecrets.length === 0 && verifyBuf.length <= requestedMaxBytes,
     conflictDetected: false,
+    pdfBytes: verifyBuf,
     byteLength: verifyBuf.length,
     withinSizeLimit: verifyBuf.length <= requestedMaxBytes,
     leakedSecretsCount: leakedSecrets.length,

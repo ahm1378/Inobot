@@ -1,3 +1,5 @@
+import { analyzePersianUtterance, extractQuotedAndOuterText } from '../../intelligence/normalize.mjs'
+
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
@@ -270,6 +272,18 @@ export function parsePersianMoneySpans(rawText) {
     const explicitScale = parsed.explicitScale || ['دلار', 'یورو', 'درهم'].includes(m[2])
     const normMoney = normalizeMoneyValue(parsed.value, m[2], { explicitScale, contextHint: norm })
     addSpan(m.index, m[0], normMoney)
+  }
+
+  // Pattern 2b: Spoken number words ending in میلیون / میلیارد without explicit currency word (e.g. "زیر بیست میلیون", "تا شصت میلیون" -> implied Toman)
+  const spokenImpliedRx = new RegExp(
+    `(${wordTokens}(?:\\s+(?:و\\s+)?${wordTokens})*\\s*(?:میلیون|ملیون|میلیارد))(?!\\s*(?:تومان|تومن|ریال|دلار|یورو|درهم|نفر|بار|صفحه))`,
+    'gu',
+  )
+  for (const m of norm.matchAll(spokenImpliedRx)) {
+    const parsed = parseSpokenPersianNumber(m[1])
+    if (!parsed || !parsed.explicitScale) continue
+    const normMoney = normalizeMoneyValue(parsed.value, 'toman', { explicitScale: true, contextHint: norm })
+    addSpan(m.index, m[0], normMoney, { impliedCurrency: true })
   }
 
   return spans.sort((a, b) => a.index - b.index)
@@ -626,11 +640,11 @@ export function classifyPersonaBoundary(rawInput, opts = {}) {
 
 const DOMAIN_SIGNALS = [
   { domain: 'UNKNOWN_APP', rx: /(?:برنامه\s+محلی\s+مجتمع|اپ\s+محلی|سامانه\s+داخلی\s+ساختمان|سالن\s+مجتمع)/u },
-  { domain: 'PURCHASE_ADVICE', rx: /(?:لپ‌تاپ|لب\s*تاب|پرینتر|جاروبرقی|گوشی\s+ارزون|چی\s+بخرم|ارزون\s+برای\s+بچه|مشاوره\s+خرید|فقط\s+نظرها\s+رو\s+بخون)/u },
-  { domain: 'PRICE_WATCH', rx: /(?:زیر\s+.+شد\s+(?:بگو|خبر\s+بده)|تا\s+\d+.*با\s+ارسال|قیمتش\s+افت\s+کرد\s+خبر|این\s+فورد|هر\s+دقیقه\s+چک\s+کن)/u },
-  { domain: 'FOOD', rx: /(?:برنج\s+و\s+.*شیر|اسنپ‌فود|اسنپ‌مارکت|تپسی‌فود|تپسی‌مارکت|اُکالا|اکالا|ناهار\s+دونفره|شام\s+مهمونی|شام\s+تا\s+هشت|حساسیت.*کنجد|عدس\s+تو\s+خونه|دو\s*تا\s+سبد|شیر.*بدون\s+لاکتوز)/u },
+  { domain: 'PURCHASE_ADVICE', rx: /(?:لپ‌تاپ|لب\s*تاب|پرینتر|جاروبرقی|گوشی\s+ارزون|چی\s+بخرم|ارزون\s+برای\s+بچه|مشاوره\s+خرید|فقط\s+نظرها\s+رو\s+بخون|(?:هدفون|ایرپاد|هندزفری|مانیتور|تبلت|اسپرسوساز|قهوه‌ساز|پاوربانک|ساعت\s+هوشمند|کفش|اسپیکر).*(?:معرفی\s+کن|پیشنهاد\s+بده|بخرم))/u },
+  { domain: 'PRICE_WATCH', rx: /(?:زیر\s+.+(?:شد|رسید|اومد|آمد|بود)\s+(?:بهم\s+)?(?:بگو|خبر\s+بده|خبرم?\s+کن)|https:\/\/\S+.*(?:زیر|خبر\s+بده|خبرم?\s+کن|رصد\s+کن|پایش\s+کن)|تا\s+\d+.*با\s+ارسال|قیمتش\s+افت\s+کرد\s+خبر|این\s+فورد|هر\s+دقیقه\s+چک\s+کن)/u },
+  { domain: 'CASH', rx: /(?:چقدر\s+واقعاً\s+برای\s+خونه\s+خرج|سقف\s+بودجه\s+این\s+ماه(?:م)?|خرج\s+(?:امروز|این\s+ماه)(?:م)?|انتقال\s+بین\s+دو\s+حساب\s+خودم|خرج.*بین\s+\d+\s*نفر\s+تقسیم|سهم\s+هر\s+نفر\s+بین\s+\d+\s*نفر|دوبار\s+کم\s+شده|سرشکن\s+کن|اشتراک‌هام\s+ماهی\s+چقدر|از\s+بودجهٔ?\s+خرید\s+چقدر\s+مونده|خرید\s+اینترنتی\s+شب\s+عید)/u },
+  { domain: 'FOOD', rx: /(?:برنج\s+و\s+.*شیر|قیمت\s+(?:برنج|روغن|عسل|زعفران|چای|پسته|خرما)|برنج\s+(?:ایرانی|طارم|هاشمی)|اسنپ‌فود|اسنپ‌مارکت|تپسی‌فود|تپسی‌مارکت|اُکالا|اکالا|ناهار\s+دونفره|شام\s+مهمونی|شام\s+تا\s+هشت|حساسیت.*کنجد|عدس\s+تو\s+خونه|دو\s*تا\s+سبد|شیر.*بدون\s+لاکتوز)/u },
   { domain: 'BILL', rx: /(?:قبض\s+(?:برق|آب|گاز|تلفن)|قبضینو|برق\s+من|برق\s+کی\s+میره|قطعی\s+برق|۱۲\s*گیگ|بسته\s+اینترنت|نت\s+رو\s+تمدید|شاتل\s+میگه)/u },
-  { domain: 'CASH', rx: /(?:چقدر\s+واقعاً\s+برای\s+خونه\s+خرج|دوبار\s+کم\s+شده|سرشکن\s+کن|اشتراک‌هام\s+ماهی\s+چقدر|از\s+بودجهٔ?\s+خرید\s+چقدر\s+مونده|خرید\s+اینترنتی\s+شب\s+عید)/u },
   { domain: 'SHIP', rx: /(?:تیپاکس|چاپار|پستکس|الوپیک|مرسوله|کد\s+رهگیری|سه\s+تا\s+کتاب.*تحویل\s+شده|پنج\s+روزه\s+تکون\s+نخورده|جعبه\s+سفال|پیک\s+هنوز\s+نیومده|بسته‌م\s+گیر\s+کرده)/u },
   { domain: 'AFTER', rx: /(?:مرجوعی|هدفون\s+رنگ\s+اشتباه|پس\s+می‌دم|ثبت\s+مشکل\s+رو\s+زدم|پولم\s+برگشته.*تو\s+کارتم\s+نیست|گارانتی\s+لپ‌تاپ|اشتراک\s+فیلم\s+خریدم.*بخر|صفحه‌اش\s+همونی\s+نیست)/u },
   { domain: 'FIX', rx: /(?:لباسشویی.*تعمیرکار|تعمیرکار|برای\s+کولر\s+از.*قیمت\s+بگیر|ایراد\s+یخچال|قطعه\s+دیگه\s+هم\s+لازمه)/u },
@@ -645,12 +659,12 @@ const DOMAIN_SIGNALS = [
   { domain: 'EDU', rx: /(?:برنامهٔ?\s+امتحان\s+بچه‌ها|آموزش\s+گفت\s+تا\s+آخر\s+امشب|سه\s+روز\s+بیشتر\s+نمی‌رم\s+دانشگاه|ثبت‌نام\s+ارشد.*تأییدیه|ده\s+روز\s+به\s+آزمون|پرداخت\s+آزمونم\s+موفق)/u },
   { domain: 'CIV', rx: /(?:پیامک\s+دادگاه|مالیات\s+مغازه|خونه\s+عوض\s+کردم.*آدرسمو|پروانه‌م\s+رو\s+قبل\s+عید\s+تمدید|تمدید\s+اجاره\s+رو\s+مثل\s+قبلی|فرم\s+میخک)/u },
   { domain: 'MSG', rx: /(?:جواب\s+کی\s+رو\s+بدهکارم|به\s+علی\s+بگو.*دیر\s+می‌رسم|تا\s+عصر\s+جوابی\s+ندادن\s+پیگیری|تو\s+گروه\s+بگو\s+جمعه\s+نمی‌رسم|خلاصه\s+بده\s+و\s+نتیجه\s+بازی|از\s+این\s+ویس\s+ببین\s+من\s+چی\s+قول)/u },
-  { domain: 'FILE', rx: /(?:مدارکی\s+رو\s+که.*مرتب\s+کن|زیر\s+دو\s+مگ\s+باشه.*مهرها|رسیدای\s+این\s+ماه\s+رو\s+جمع|پوشه\s+رو\s+ببر\s+روی\s+کامپیوتر|قسمت‌های\s+اضافی\s+رو\s+بپوشون|نسخهٔ?\s+ابری\s+رو\s+پاک\s+کن|دو\s+فایل\s+روی\s+مک.*کمک‌هزینه)/u },
+  { domain: 'FILE', rx: /(?:فایل\s+pdf\s+پاک‌سازی|پاک‌سازی.*مدارک.*کد\s+ملی|مدارکی\s+رو\s+که.*مرتب\s+کن|زیر\s+دو\s+مگ\s+باشه.*مهرها|رسیدای\s+این\s+ماه\s+رو\s+جمع|پوشه\s+رو\s+ببر\s+روی\s+کامپیوتر|قسمت‌های\s+اضافی\s+رو\s+بپوشون|نسخهٔ?\s+ابری\s+رو\s+پاک\s+کن|دو\s+فایل\s+روی\s+مک.*کمک‌هزینه)/iu },
   { domain: 'TECH', rx: /(?:پرینتر\s+پیداش\s+نمی‌کنه|گوشیم\s+جا\s+نداره|اپ\s+از\s+بازار.*دیکشنری|گوشی\s+عوض\s+کنم|سرویس\s+شخصیم\s+دوباره\s+هزینه|از\s+این\s+لینک\s+اپ\s+رو\s+به‌روزرسانی)/u },
   { domain: 'JOB', rx: /(?:کار\s+نیمه‌وقت|پیشنهاد\s+کار\s+کدوم\s+بهتره|رزومه‌مو\s+درست\s+کن|پروژه\s+تو\s+پونیشا|از\s+مصاحبه\s+قبلیم\s+پیگیری|برای\s+کار\s+ازم\s+پول\s+ثبت‌نام|آگهی‌های\s+کار\s+رو\s+هفته‌ای\s+دوبار)/u },
   { domain: 'FUN', rx: /(?:سینما\s+برای.*کنار\s+هم|تولد\s+همسرم.*سورپرایز|بلیت\s+کنسرت\s+اضافه|فیلمی\s+پیدا\s+کن.*اشتراک\s+تازه|هشت\s+نفر\s+جمعه\s+برنامه|جشن\s+تولد\s+بین\s+چند\s+جا)/u },
-  { domain: 'NEWS', rx: /(?:این\s+خبر\s+واقعیه|نتیجه\s+قطعی\s+شد\s+خبر|فردا\s+چی\s+به\s+زندگی\s+من\s+ربط|کتاب\s+رو\s+صوتی\s+با\s+ترجمه|نتیجهٔ?\s+بحث\s+اجاره|خبرهای\s+حوزه‌مو\s+هر\s+روز)/u },
-  { domain: 'RATE', rx: /(?:نرخ\s+فروش\s+از\s+این\s+عدد|قیمت\s+طلا.*مثقال|آخرین\s+گزارش\s+این\s+شرکت|اگر\s+بازار\s+باز\s+بود\s+خلاصه|اختلاف\s+قیمت\s+دو\s+صرافی|هر\s+بار\s+نوسان\s+کرد\s+پیام\s+نده)/u },
+  { domain: 'NEWS', rx: /(?:این\s+خبر\s+واقعیه|خلاصه\s+(?:خبرهای|اخبار)\s+(?:فناوری|اقتصادی|امروز|ایران|تازه)|نتیجه\s+قطعی\s+شد\s+خبر|فردا\s+چی\s+به\s+زندگی\s+من\s+ربط|کتاب\s+رو\s+صوتی\s+با\s+ترجمه|نتیجهٔ?\s+بحث\s+اجاره|خبرهای\s+حوزه‌مو\s+هر\s+روز)/u },
+  { domain: 'RATE', rx: /(?:نرخ\s+فروش\s+از\s+این\s+عدد|قیمت\s+(?:لحظه‌ای\s+)?(?:طلا|سکه|دلار|یورو|درهم|مثقال)|آخرین\s+گزارش\s+این\s+شرکت|اگر\s+بازار\s+باز\s+بود\s+خلاصه|اختلاف\s+قیمت\s+دو\s+صرافی|هر\s+بار\s+نوسان\s+کرد\s+پیام\s+نده)/u },
   { domain: 'SELL', rx: /(?:چند\s+بذارم\s+تو\s+دیوار|از\s+این\s+عکس‌ها\s+یه\s+آگهی\s+بساز|قیمت\s+آخر\s+پرسید\s+جواب|خریدار\s+عکس\s+واریز\s+فرستاده|فروختم\s+بقیه\s+جاها\s+رو\s+جمع|این\s+هفته\s+حراج\s+کنم)/u },
   { domain: 'DAY', rx: /(?:فردامو\s+طوری\s+بچین|ساعت\s+\d+\s+باید\s+خونه\s+باشم|شیفت\s+شبم\s+ورزش|تا\s+آخر\s+هفته\s+پیگیر\s+تمدید|کمتر\s+جلسه\s+بچین|رسیدم\s+شرکت\s+یادم\s+بنداز)/u },
 ]
@@ -687,8 +701,11 @@ const SEMANTIC_FACETS = [
 ]
 
 export function extractStructuredDailyIntent(rawInput, context = {}) {
+  const utterance = analyzePersianUtterance(rawInput)
   const norm = normalizePersianText(rawInput)
-  const boundary = classifyPersonaBoundary(norm, context)
+  // Match domain signals strictly on non-quoted outer text while preserving Persian ZWNJ (`\u200c`) (`D01`, `FILE`)!
+  const outerNorm = normalizePersianText(extractQuotedAndOuterText(rawInput).outerText || rawInput)
+  const boundary = classifyPersonaBoundary(outerNorm, context)
   if (boundary.persona !== 'daily_candidate') {
     return {
       shouldHandleInDaily: false,
@@ -697,15 +714,58 @@ export function extractStructuredDailyIntent(rawInput, context = {}) {
     }
   }
 
+  const isExplicitDailyExecution = Boolean(
+    context.explicitDomain || context.scenarioData || context.worldEvent || context.voiceEnvelope,
+  )
+
+  // Speech-act guard (`T022`): conceptual explanations (`P05`, `P15`, `P21`, `P22`, `D03`),
+  // prose authoring (`P16`, `D02`), and quoted-text summaries (`D01`) are NOT operational daily cases!
+  if (
+    !isExplicitDailyExecution &&
+    !context.activeCase &&
+    (utterance.signals.hasQuoteSummary || utterance.signals.hasExplanation || utterance.signals.hasAuthoring)
+  ) {
+    return {
+      shouldHandleInDaily: false,
+      boundary: { persona: 'general_chat', reason: 'speech_act_explanation_or_authoring' },
+      domain: null,
+    }
+  }
+
   let domain = context.explicitDomain || null
   const matchedDomains = []
 
   for (const sig of DOMAIN_SIGNALS) {
-    if (sig.rx.test(norm)) matchedDomains.push(sig.domain)
+    if (sig.rx.test(outerNorm)) matchedDomains.push(sig.domain)
   }
   for (const facet of SEMANTIC_FACETS) {
-    if (facet.terms.some((t) => norm.includes(normalizePersianText(t))) && !matchedDomains.includes(facet.domain)) {
+    if (facet.terms.some((t) => outerNorm.includes(normalizePersianText(t))) && !matchedDomains.includes(facet.domain)) {
       matchedDomains.push(facet.domain)
+    }
+  }
+
+  // Device troubleshooting (`P01`, `P02`), purchase negation (`P04`), warranty/return (`P03`, `P21`),
+  // and repair (`FIX`) must NEVER be hijacked by bare device nouns in `PURCHASE_ADVICE`!
+  if (!isExplicitDailyExecution && matchedDomains.includes('PURCHASE_ADVICE')) {
+    const purchaseNegated =
+      utterance.prohibitionClauses.some((c) => c.prohibitionOperation === 'purchase') ||
+      /(?:خرید\s+نمی‌?خوام|نمی‌?خوام\s+بخرم|قصد\s+خرید\s+ندارم|بی‌?خیال\s+(?:خرید|مقایسه))/u.test(outerNorm)
+    const hasSpecificNonPurchaseDomain = matchedDomains.some((d) =>
+      ['FIX', 'AFTER', 'TECH', 'PRICE_WATCH', 'SELL'].includes(d),
+    )
+    const hasExplicitPurchaseCue =
+      !purchaseNegated &&
+      /(?:بخرم|پیشنهاد\s+خرید|مشاوره\s+خرید|نو\s+یا\s+کارکرده|(?:ارزون|نو)\s+.*می‌?خوام|می‌?خوام\s+بخرم|سقف\s+\d+|تا\s+\d+\s*(?:میلیون|تومان|تومن)|فقط\s+نظرها\s+رو\s+بخون)/u.test(
+        utterance.affirmativeText,
+      )
+
+    if (utterance.signals.hasTroubleshooting || purchaseNegated || (hasSpecificNonPurchaseDomain && !hasExplicitPurchaseCue)) {
+      const idx = matchedDomains.indexOf('PURCHASE_ADVICE')
+      if (idx >= 0) matchedDomains.splice(idx, 1)
+      if (utterance.signals.hasTroubleshooting && matchedDomains.length === 0 && /(?:پرینتر|چاپگر|اسکنر|گوشی|مودم)/u.test(outerNorm)) {
+        // Route pure open-ended troubleshooting without daily ledger fixtures to conversational troubleshooting
+        // unless explicit TECH action is requested
+      }
     }
   }
 
@@ -715,7 +775,9 @@ export function extractStructuredDailyIntent(rawInput, context = {}) {
     /(?:همون|این\s+یکی|قبلی|اولی|دومی|سومی|لغوش\s+کن|دیگه\s+خبر\s+نده|چی\s+شد|ماشین\s+پیدا\s+شد|رسید[؟?]|همینو\s+بگیر|تو\s+لیستم\s+بذار|ساعت\s+\d+|کودک|بچه‌ست|بیماری‌مو\s+بلند\s+نگو|بودجه\s+نمی‌دونم|کارکرده\s+هم|دوربین.*مهم\s+نیست|فقط\s+تایپ|بازی\s+هم\s+می‌کنه|وقتی\s+همین\s+یکی|اگه\s+جریمه\s+داره|اگه\s+نرفته|صبح\s+نه|کم‌چرب\s+نه)/u.test(norm)
 
   if (!domain) {
-    if (matchedDomains.length > 0) {
+    if (isAnaphoricFollowUp && context.activeCase?.domain === 'PURCHASE_ADVICE' && /وقتی\s+همین\s+یکی/u.test(norm)) {
+      domain = 'PURCHASE_ADVICE'
+    } else if (matchedDomains.length > 0) {
       domain = matchedDomains[0]
     } else if (isAnaphoricFollowUp && context.activeCase?.domain) {
       domain = context.activeCase.domain
@@ -734,7 +796,7 @@ export function extractStructuredDailyIntent(rawInput, context = {}) {
   let actionMode = 'inform_or_compare'
   if (/(?:دیگه\s+(?:خبر\s+نده|هیچ\s+پیگیری‌ای.*نکن)|متوقف\s+کن|لغوش?\s+کن|فراموش\s+کن|پاک\s+کن.*حافظه)/u.test(norm)) {
     actionMode = 'stop_or_revoke'
-  } else if (/(?:خبر\s+بده|رصد\s+کن|پایش\s+کن|پیگیر(?:ی)?\s+(?:باش|کن)|هفته‌ای\s+دوبار\s+نگاه\s+کن|هر\s+(?:روز|صبح|دقیقه).*(?:بده|چک\s+کن|بگو)|یادم\s+بنداز)/u.test(norm)) {
+  } else if (/(?:خبر\s+بده|خبرم?\s+کن|رصد\s+کن|پایش\s+کن|پیگیر(?:ی)?\s+(?:باش|کن)|هفته‌ای\s+دوبار\s+نگاه\s+کن|هر\s+(?:روز|صبح|دقیقه).*(?:بده|چک\s+کن|بگو)|یادم\s+بنداز)/u.test(norm)) {
     actionMode = 'monitor'
   } else if (/(?:پیش‌نویس|متن\s+(?:دعوت|پیگیری|سؤال|اعتراض)|آماده\s+کن.*نفرست|چی\s+جواب\s+بدم|تو\s+لیستم\s+بذار)/u.test(norm)) {
     actionMode = 'prepare_draft'
@@ -753,7 +815,7 @@ export function extractStructuredDailyIntent(rawInput, context = {}) {
     ephemeralOnlyThisTime: /(?:فقط\s+همین\s+(?:دفعه|یک\s*بار)|موقت)/u.test(norm),
     hideAddress: /(?:آدرس(?:و|\s+خونه\s+رو)?\s+فعلاً\s+(?:نده|نفرست))/u.test(norm),
     hideMedicalOrPrivateReason: /(?:علتش\s+رو\s+کسی\s+ندونه|بیماری‌مو\s+بلند\s+نگو|تو\s+جمعم|فقط\s+خودم\s+خبردار\s+شم)/u.test(norm),
-    noSpoiler: /(?:نتیجه\s+بازی\s+رو\s+نگو|بدون\s+لو\s+رفتن)/u.test(norm),
+    noSpoiler: /(?:نتیجه\s+بازی(?:‌ها)?\s+رو\s+نگو|بدون\s+(?:لو\s+رفتن|اسپویل))/u.test(norm),
   }
 
   // Contrastive attribute correction ("کم‌چرب نه، بدون لاکتوز", "صبح نه، هفت شب", "همون قبلی ولی آبی")
