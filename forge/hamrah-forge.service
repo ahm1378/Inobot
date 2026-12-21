@@ -1,0 +1,24 @@
+[Unit]
+Description=Hamrah isolated project runner
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /opt/hamrah/app/forge/dispatch.py
+RuntimeDirectory=hamrah-forge
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=restart
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=220M
+TasksMax=96
+Restart=on-failure
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

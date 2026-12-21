@@ -1,0 +1,92 @@
+.worldForm{
+  border:1px solid var(--line);border-radius:20px;background:var(--bar);min-width:0;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 9px;padding:12px;
+  max-height:52dvh;overflow:auto;overscroll-behavior:contain
+}
+.worldForm small,.worldForm .worldQuick{color:var(--quiet);font-size:13px}
+.worldChecksHint{display:block}
+.worldForm input:not([type=checkbox]),.worldForm textarea,.worldForm select{
+  border-radius:11px;background:var(--page);padding:6px 9px;line-height:1.55;margin-top:3px
+}
+.worldForm textarea{resize:vertical;min-height:60px;max-height:22dvh}
+.worldForm :is(input,textarea)::placeholder{color:var(--quiet)}
+.worldForm button:not(.icon){font-size:14px;padding:6px 10px;gap:6px}
+.worldTop,.worldChoices,.worldSchedule,.worldFiles,.worldSchedule label,.worldQuick{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.worldTop{gap:7px 12px}
+.worldTop .icon{margin-inline-start:auto}
+.worldChoices{background:var(--panel);padding:3px;border-radius:13px;gap:1px}
+.worldChoices button:not(.icon){color:var(--quiet);border:0;border-radius:10px}
+.worldChoices button[aria-pressed=true]:not(.icon){background:var(--text);color:var(--page)}
+.worldSchedule label select{width:auto;margin:0;padding:4px 8px}
+.worldMail{display:flex;flex-wrap:wrap;gap:6px 12px}
+.worldMail label{flex:1 1 200px;min-width:0}
+.worldQuick{flex-wrap:nowrap}
+.worldQuick input{width:17px;height:17px;margin:0;accent-color:var(--text);flex:none}
+.worldReview{display:grid;gap:3px}
+.worldReview .worldQuick{color:var(--text);cursor:pointer;text-wrap:balance}
+.worldReview small{padding-inline-start:25px}
+.worldFiles{margin-bottom:6px}
+.worldFiles button{max-width:100%;background:var(--page)}
+.worldFiles bdi{overflow-wrap:anywhere}
+.worldDetails{overflow-wrap:anywhere}
+.worldDetails bdi{display:block;white-space:pre-wrap;unicode-bidi:isolate}
+.worldDetails bdi[dir=ltr]{text-align:left}
+.projectProgress .worldVerification{
+  flex-basis:100%;display:flex;align-items:baseline;gap:6px;color:var(--text);font-size:13px
+}
+.worldVerification svg{align-self:flex-start;margin-top:3px}
+.worldDetails .draftBody{
+  padding:10px 12px;background:var(--page);border:1px solid var(--line);border-radius:12px;
+  max-height:30dvh;overflow:auto
+}
+.chat .composer textarea[aria-describedby=worldHint]:placeholder-shown{text-align:right}
+@container (max-width:560px){
+  .worldForm{padding:9px;gap:8px}
+  .worldTop{gap:5px}
+  .worldTop .worldChoices:nth-child(2){order:3;flex-basis:100%}
+  .worldTop .worldChoices:nth-child(2) button{flex:1}
+  .worldTop .worldChoices button:not(.icon){padding:6px 9px;gap:4px}
+  .worldForm :is(input,textarea,select){font-size:16px}
+  .worldForm small,.worldForm .worldQuick{font-size:12px}
+  .chat .composer textarea[aria-describedby=worldHint]{max-height:16dvh}
+}
+@container (max-width:320px){
+  .worldChoices svg{display:none}
+}
+.worldFiles small,.worldFiles select,.worldForm .stack{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.worldForm .stack textarea{width:100%}
+.crewResult{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}
+.skillBadge{
+  font-size:11px;padding:2px 7px;border-radius:999px;background:var(--panel);
+  border:1px solid var(--line);color:var(--quiet);white-space:nowrap
+}
+.skillSummary{color:var(--text)!important;background:var(--page);padding:2px 8px;border-radius:8px;border:1px solid var(--line)}
+.skillCompat{
+  display:grid;gap:6px;padding:9px 11px;border-radius:13px;border:1px solid var(--line);
+  background:var(--page);font-size:13px
+}
+.skillCompat.ok{display:flex;align-items:center;gap:7px}
+.skillCompatHead{display:flex;align-items:center;gap:6px}
+.skillCompatActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.skillCompatActions button[aria-pressed=true]{background:var(--text);color:var(--page);border-color:var(--text)}
+.skillExamplesBlock{display:grid;gap:8px}
+.skillDraftBtn{background:var(--text)!important;color:var(--page)!important;border-color:var(--text)!important}
+.skillCards{display:grid;gap:8px}
+.skillCard{
+  display:grid;gap:5px;padding:9px 11px;border-radius:13px;
+  border:1px solid var(--line);background:var(--page)
+}
+.skillCardTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.skillTableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.skillMiniTable{width:100%;border-collapse:collapse;font-size:12px}
+.skillMiniTable th,.skillMiniTable td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.skillMiniTable th{background:var(--panel);font-weight:600}
+.skillMiniTable tr:last-child td{border-bottom:0}
+.skillCodePreview{
+  margin:0;padding:6px 8px;border-radius:9px;background:var(--panel);
+  font-size:12px;max-height:96px;overflow:auto
+}
+.skillExpectedLabel{display:grid;gap:2px;font-size:12px;color:var(--quiet)}
+.skillExpectedLabel textarea{background:var(--panel)!important;min-height:46px!important;font-family:ui-monospace,monospace;font-size:12px}

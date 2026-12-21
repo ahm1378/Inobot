@@ -1,0 +1,49 @@
+.memory-view { min-width: 0; overflow-wrap: anywhere; }
+.memory-view .memory-search { position: relative; min-width: 0; }
+.memory-search > svg { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); opacity: .58; pointer-events: none; }
+.memory-view .memory-search input { width: 100%; padding-right: 36px; box-sizing: border-box; }
+.memory-view .memory-list { padding: 0; margin: 0; list-style: none; }
+.memory-list li + li { border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }
+.memory-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; align-items: center; padding-top: 10px; }
+.memory-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; padding: 4px 4px 12px; font-size: .79rem; }
+.memory-meta button { color: var(--text); font-size: inherit; background: none; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.memory-source { margin: 0 0 12px; padding: 8px 12px; border-inline-start: 2px solid var(--quiet); font-size: .92em; }
+.memory-source > div { white-space: pre-wrap; max-height: 12em; overflow-y: auto; }
+.memory-filter { gap: 4px; padding: 4px; background: var(--panel); border-radius: 12px; }
+.memory-filter button { flex: 1; background: none; border: 0; border-radius: 9px; font-size: .9rem; padding: 6px; color: var(--quiet); }
+.memory-filter button[aria-pressed=true] { background: var(--page); color: var(--text); font-weight: 600; }
+.memory-expiry .row { flex-wrap: wrap; margin-block: 8px; gap: 6px; }
+.memory-expiry .row button { padding: 4px 10px; font-size: .83rem; }
+.memory-confirm { flex-wrap: wrap; margin-bottom: 12px; }
+.memory-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr); align-items: center; column-gap: 6px; row-gap: 4px; }
+.memory-view .memory-entity {
+  display: inline-flex; gap: 6px; min-height: 36px; height: auto; min-width: 0; align-items: center;
+  background: transparent; color: inherit; border: 0; border-radius: 10px; padding: 4px;
+  white-space: normal; font-size: inherit; text-align: start; font-weight: 500; justify-self: start;
+}
+.memory-entity > svg { flex: none; opacity: .65; }
+.memory-view button.memory-entity:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.memory-link > :last-child { justify-self: end; }
+.memory-predicate { display: grid; grid-template-columns: minmax(8px,1fr) auto minmax(8px,1fr); align-items: center; gap: 5px; font-size: .86em; text-align: center; }
+.memory-predicate::before, .memory-predicate::after { content: ''; height: 1px; background: currentColor; opacity: .55; }
+.memory-predicate::after { clip-path: polygon(0 50%, 6px 0, 6px 43%, 100% 43%, 100% 57%, 6px 57%, 6px 100%); height: 8px; }
+.memory-note { white-space: pre-wrap; min-width: 0; }
+.memory-long { grid-template-columns: auto minmax(72px, 1fr); }
+.memory-long > :last-child { grid-column: 1/-1; justify-self: start; }
+.memory-long .memory-note { border-inline-start: 2px solid color-mix(in srgb, currentColor 20%, transparent); padding-inline-start: 10px; line-height: 1.9; }
+.memory-empty { text-align: center; }
+.memory-empty .memory-link { width: 100%; max-width: 290px; margin: 4px auto; }
+.memory-form fieldset { border: 0; padding: 0; min-width: 0; margin: 0; }
+.memory-form label { display: block; font-size: .94em; }
+.memory-form .memory-fields { display: grid; grid-template-columns: minmax(88px, 27%) minmax(0,1fr); gap: 8px; }
+.memory-form .memory-fields, .memory-form label > input:not([type=checkbox]) { margin-top: 6px; }
+.memory-view .memory-form :is(input:not([type=checkbox]), select, textarea) { width: 100%; min-width: 0; box-sizing: border-box; }
+.memory-view .memory-form textarea { resize: vertical; font: inherit; color: inherit; padding: 8px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 10px; background: transparent; }
+.memory-view .memory-form .memory-replace { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.memory-replace input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-color: currentColor; }
+@media (max-width: 480px) {
+  .memory-link { font-size: .94em; column-gap: 3px; }
+  .memory-predicate { gap: 3px; }
+  .memory-view .memory-entity { padding-inline: 1px; gap: 3px; }
+  .memory-view .memory-entity > svg { width: 14px; }
+}

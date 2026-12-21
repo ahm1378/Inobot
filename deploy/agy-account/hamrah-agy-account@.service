@@ -1,0 +1,42 @@
+[Unit]
+Description=Hamrah Antigravity account for seat %i
+Requires=hamrah-agy-account@%i.socket
+After=hamrah-agy-account@%i.socket
+
+[Service]
+Type=exec
+User=hamrah-cli-%i
+StateDirectory=hamrah-cli-%i
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/hamrah-cli-%i
+Environment=HOME=/var/lib/hamrah-cli-%i
+Environment=PATH=/opt/hamrah/agy-account:/opt/hamrah/agy-runtime:/usr/bin:/bin
+Environment=LANG=C.UTF-8
+UMask=0077
+ExecStart=/opt/hamrah/agy-runtime/node /opt/hamrah/agy-account/server.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+KillMode=control-group
+StandardInput=null
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+InaccessiblePaths=-/opt/hamrah/app -/opt/hamrah/releases -/var/lib/hamrah-agy -/run/hamrah-agy -/run/docker.sock -/run/hamrah-forge
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CPUQuota=180%
+MemoryMax=1700M
+TasksMax=120
+LimitCORE=0

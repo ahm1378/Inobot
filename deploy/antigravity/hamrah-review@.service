@@ -1,0 +1,31 @@
+[Unit]
+Description=Isolated personal Antigravity software review
+[Service]
+Type=exec
+User=hamrah-agy
+Group=hamrah-agy
+WorkingDirectory=/var/lib/hamrah-agy
+Environment=HOME=/var/lib/hamrah-agy
+Environment=PATH=/opt/hamrah/agy-runtime:/usr/bin:/bin
+Environment=LANG=C.UTF-8
+UMask=0077
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/opt/hamrah/agy-runtime/node /opt/hamrah/agy-runtime/review-worker.mjs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/hamrah-agy
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/opt/hamrah/app -/run/docker.sock -/run/hamrah-forge
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RuntimeMaxSec=320
+CPUQuota=180%
+MemoryMax=1700M
+TasksMax=120
+LimitCORE=0

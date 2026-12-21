@@ -1,0 +1,14 @@
+.playbooks textarea{resize:vertical;min-height:110px;line-height:1.9}
+.playbook-search{padding-inline:12px;background:var(--panel);color:var(--quiet);border:1px solid var(--line);border-radius:12px}
+.playbook-search:focus-within{outline:2px solid var(--accent)}
+.playbook-search input{margin:0;padding-inline:0;color:var(--text);outline:none;border:none;background:none;flex:1}
+.playbook-items{max-height:min(36dvh,310px);overflow-y:auto;scrollbar-width:thin}
+.playbook-items .line{width:100%;padding-block:8px}
+.playbook-items .line:focus-visible{outline-offset:-2px}
+.playbook-items :is(bdi,small){display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.playbook-items small{font-size:.84rem;margin-top:3px}
+.playbook-steps,.playbook-defaults{border-top:1px solid var(--line);padding-top:12px}
+.playbook-steps p{margin-block:6px;color:var(--text)}
+.playbook-steps small{font:inherit}
+.playbook-actions{flex-wrap:wrap}
+.playbook-actions button{flex:1 1 auto}

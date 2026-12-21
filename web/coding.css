@@ -1,0 +1,46 @@
+.codingPanel,.codingSetup{min-width:0;overflow-wrap:anywhere}
+.panel .codingToggle{width:100%;padding:0;text-align:right;font-size:1rem;border:none;background:none;line-height:1.75}
+.codingToggle .fill{min-width:0}
+.codingToggle strong{font-weight:680}
+.codingToggle[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.codingPanel small,.codingSetup{display:block;color:var(--quiet);font-size:13px;font-weight:410;line-height:1.8}
+.codingBoard,.codingBoard .stack,.codingSetup{gap:9px}
+.codingBoard{font-size:14px;margin-top:12px}
+.codingBoard,.codingAdd,.codingWhatsApp,.codingTickets{border-top:1px solid var(--line);padding-top:11px}
+.codingBoard .row{gap:8px}
+.codingBoard form :is(input:not([type=checkbox]),textarea,select){margin-top:4px;padding:8px 10px;max-width:100%}
+.codingBoard select{white-space:nowrap;text-overflow:ellipsis}
+.codingBoard textarea{resize:vertical;min-height:75px;max-height:210px}
+.codingBoard button:not(.icon){font-size:13px;padding:8px 12px}
+.codingBoard .codingWarning{color:var(--text);padding:9px 11px;background:var(--panel);border-radius:11px;font-size:13px}
+.codingRoute>.row{padding-block:3px}
+.codingRoute .codingOptIn{align-items:flex-start;cursor:pointer}
+.codingOptIn input{margin:4px 0 0;width:17px;height:17px;flex-shrink:0}
+.codingSetup{display:grid;margin-block:8px}
+.codingSetup a{display:inline-flex;align-items:center;gap:6px;justify-self:start;color:var(--text);font-weight:560}
+.codingActions{flex-wrap:wrap}
+.codingBoard summary{font-size:14px;font-weight:550}
+.codingWhatsApp .stack{margin-top:10px}
+.codingWhatsApp code{font-size:13px}
+.codingTickets{max-height:min(480px,60dvh);overflow-y:auto;scrollbar-width:thin;padding-inline:3px}
+.codingTicket{margin:8px 0;padding:12px;background:var(--page);border:1px solid var(--line);border-radius:14px}
+.codingTicket .row{flex-wrap:wrap;font-size:12px}
+.codingTicket time{min-width:83px;color:var(--quiet)}
+.codingState{padding:3px 8px;background:var(--panel);border-radius:22px}
+.codingTicket:is([data-status=inbox],[data-status=running]) .codingState{color:var(--page);background:var(--text)}
+.codingTicket p{font-size:14px;line-height:1.8;white-space:pre-wrap;margin-block:8px;text-align:start}
+.codingTicket .codingActions{margin-top:10px}
+.codingTicket .ghost{padding-inline:6px}
+@media(max-width:520px){
+  .codingBoard form :is(input:not([type=checkbox]),textarea,select){font-size:16px}
+  .codingBoard button:not(.icon){min-height:38px}
+  .codingBoard .row{gap:6px}
+  .codingBoard .codingRoute>.row>svg{display:none}
+}
+.codingProgress{width:min(100%,440px);max-width:100%;margin-block:10px;overflow-wrap:anywhere;white-space:normal;text-align:right}
+.codingProgress .codingTicket{padding:14px}
+.codingProgress small{display:block;color:var(--quiet);font-size:13px;font-weight:410;line-height:1.9;margin-top:4px}
+.codingProgress .row{gap:8px}
+.codingProgress .codingActions button{font-size:13px;padding:8px 13px;min-height:38px}
+.codingTicket .codingResult{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin-top:8px;color:var(--text);font-size:14px;font-weight:600}
+.codingTicket .codingPath{display:block;max-width:100%;overflow-wrap:anywhere;text-align:left;user-select:all;line-height:1.7;font-size:12px;margin-top:7px}

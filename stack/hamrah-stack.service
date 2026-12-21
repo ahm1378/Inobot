@@ -1,0 +1,20 @@
+[Unit]
+Description=Hamrah application launcher
+Requires=docker.service
+After=docker.service
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /opt/hamrah/app/stack/dispatch.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/hamrah/apps
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=170M
+TasksMax=96
+Restart=on-failure
+TimeoutStopSec=15
+[Install]
+WantedBy=multi-user.target

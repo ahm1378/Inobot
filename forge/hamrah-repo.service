@@ -1,0 +1,23 @@
+[Unit]
+Description=Hamrah isolated repository tests
+Requires=docker.service hamrah-forge.service
+After=docker.service hamrah-forge.service
+PartOf=hamrah-forge.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /opt/hamrah/app/forge/repo-dispatch.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/hamrah-forge
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=380M
+TasksMax=96
+Restart=on-failure
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

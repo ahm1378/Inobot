@@ -1,0 +1,31 @@
+.voiceSession{
+  width:min(calc(100% - 44px),1036px);margin:7px auto 0;padding:10px 12px;
+  background:var(--bar);border:1px solid var(--line);border-radius:20px;
+  flex:none;max-height:34dvh;overflow:auto;overscroll-behavior:contain
+}
+.voiceSession .row{gap:8px;flex-wrap:wrap}
+footer>.voiceSession{width:100%;margin:0 0 9px}
+.voiceSession strong{font-weight:550;font-size:14px;min-width:72px;overflow-wrap:anywhere;line-height:1.55}
+.voiceSession button{white-space:nowrap;gap:6px;border-radius:20px;font-size:13px}
+.voiceSession button:not(.icon){padding:7px 12px}
+.voiceSession .muted{margin:8px 3px 1px;line-height:1.8}
+.voiceMark{
+  display:grid;place-items:center;flex:none;width:34px;height:34px;
+  border-radius:50%;background:var(--panel);color:var(--quiet)
+}
+.voiceSession:is([data-phase=listening],[data-phase=speaking]) .voiceMark{
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+  .voiceSession[data-phase=listening] .voiceMark{animation:micPulse 1.6s ease-out infinite}
+  @keyframes micPulse{
+    from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 25%,transparent)}
+    to{box-shadow:0 0 0 6px transparent}
+  }
+}
+@media(max-width:760px){
+  .voiceSession{width:calc(100% - 24px);padding:8px 9px;border-radius:17px}
+  .voiceSession .row{gap:6px}
+  .voiceSession button:not(.icon){padding:8px 10px}
+  .voiceSession .muted{font-size:12px}
+}

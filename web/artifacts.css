@@ -1,0 +1,40 @@
+.artifact-empty{align-items:center;text-align:center;padding:16px}
+.artifact-empty svg,.artifact-open svg:first-child{color:var(--accent)}
+.artifact-search{padding-inline:12px;background:var(--panel);color:var(--quiet);border:1px solid var(--line);border-radius:12px}
+.artifact-search:focus-within{outline:2px solid var(--accent)}
+.artifact-search input{margin:0;padding-inline:0;color:var(--text);outline:none;border:none;background:none;flex:1}
+.turn-artifacts{width:min(360px,78vw);max-width:100%;margin:8px 0;gap:7px}
+.artifact-card{border:1px solid var(--line);border-radius:15px;min-width:0;padding:4px;background:var(--bar)}
+.artifact-card>.row{gap:4px}
+.artifact-open{background:none;border:none;text-align:start;padding:9px}
+.artifact-open .fill{overflow-wrap:anywhere}
+.artifact-open small{display:block;font-size:.78rem;margin-top:3px}
+.artifact-open svg:last-child{color:var(--quiet)}
+.artifact-open[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.artifact-download{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--text);flex-shrink:0}
+.artifact-download:hover{background:var(--hover)}
+.artifact-card>:is(small,p){display:block;padding:9px 14px}
+.artifact-card pre{margin:4px 0 0;padding:12px;max-height:min(37dvh,340px);overflow:auto;border-radius:12px;background:var(--panel);font:inherit;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.artifact-summary{
+  max-height:min(37dvh,340px);overflow:auto;overscroll-behavior:contain;
+  margin:6px 0 0;border:1px solid var(--line);border-radius:14px;
+  background:var(--page);scrollbar-width:thin
+}
+.artifact-summary table{
+  width:100%;table-layout:fixed;border-spacing:0;font-size:14px;
+  line-height:1.75;color:var(--text);font-variant-numeric:tabular-nums
+}
+.artifact-summary :is(th,td){padding:9px 12px;overflow-wrap:anywhere;text-align:start}
+.artifact-summary :is(th,td):nth-child(2){width:27%;text-align:center}
+.artifact-summary :is(th,td):last-child{width:37%;text-align:end}
+.artifact-summary thead th{
+  position:sticky;top:0;background:var(--bar);color:var(--quiet);font-size:13px;font-weight:550
+}
+.artifact-summary tbody th{font-weight:500;white-space:pre-wrap}
+.artifact-summary :is(tbody,tfoot) :is(td,th){border-top:1px solid var(--line)}
+.artifact-summary tfoot :is(th,td){position:sticky;bottom:0;background:var(--panel);font-weight:720}
+@media(max-width:520px){
+  .artifact-summary table{font-size:13px}
+  .artifact-summary thead th{font-size:12px}
+  .artifact-summary :is(th,td){padding:8px 6px}
+}

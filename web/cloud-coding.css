@@ -1,0 +1,14 @@
+.agyCloud,.agySignin,.agySignin label {display:grid;min-width:0;gap:10px;justify-items:start}
+.agyCloud {padding:16px;border:1px solid var(--border,#8884);border-radius:18px;line-height:1.9}
+.agyCloud p,.agyCloud label {font-size:14px;margin:0}
+.agyCloud strong,.agySignin a {display:inline-flex;align-items:center;gap:8px}
+.agyCloud small {color:var(--muted)}
+.agySignin input {min-width:0;width:100%;font-size:16px}
+.agySignin .primary {text-decoration:none;padding:9px 16px;border-radius:22px}
+.agyCloud .row {flex-wrap:wrap}
+.codingProgress .agyCloud{margin-top:10px;padding:12px;border-radius:12px;border-color:var(--line);font-size:14px}
+.codingProgress .agyCloud p{margin:0;white-space:normal}
+.codingProgress .agyCloud button{padding:9px 13px;font-size:13px;white-space:normal}
+.codingProgress .agyCloud .agySignin{width:100%;min-width:0}
+.codingProgress .agyCloud :is(input,label){width:100%;min-width:0;max-width:100%}
+.agyCloud [role=alert]{color:var(--danger,#cb4534)}

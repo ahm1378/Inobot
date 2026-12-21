@@ -1,0 +1,42 @@
+.avatar { display: block; flex: none; width: 36px; height: 36px; overflow: visible; }
+.avatar.big { width: 68px; height: 68px; }
+.avatar :is(.avatar-body,.avatar-gaze,.avatar-eyes) { transform-box: fill-box; transform-origin: center; }
+.avatar[data-status=waiting] .avatar-gaze { transform: translateY(-2px) rotate(7deg); }
+.avatar[data-status=failed] .avatar-gaze { transform: translateY(3px) rotate(-8deg) scaleY(.72); }
+.avatar[data-status=remote] .avatar-body { transform: rotate(6deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-eyes { animation: avatar-blink var(--blink-gap) ease-in-out infinite; }
+  .avatar[data-status=running] .avatar-gaze { animation: avatar-read 2.3s ease-in-out infinite; }
+  .avatar[data-status=remote] .avatar-gaze { animation: avatar-look 3s ease-in-out infinite; }
+  .avatar[data-status=waiting] .avatar-body { animation: avatar-ask 4s ease-in-out infinite; }
+  .avatar[data-status=done] .avatar-body { animation: avatar-nod .55s ease-out; }
+  .avatar[data-status=failed] .avatar-body { animation: avatar-shake .48s ease-out; }
+}
+@keyframes avatar-blink {
+  0%, 74%, 78%, 100% { transform: scaleY(1); }
+  76% { transform: scaleY(.13); }
+}
+@keyframes avatar-read {
+  0%, 100% { transform: translate(0,0); }
+  17%, 32% { transform: translate(4px,1px); }
+  50%, 65% { transform: translate(-4px,2px); }
+  80% { transform: translate(2px,3px); }
+}
+@keyframes avatar-look {
+  15%, 50% { transform: translate(-5px,-2px); }
+  70%, 85% { transform: translate(2px,-3px); }
+}
+@keyframes avatar-ask {
+  10%, 45% { transform: rotate(-7deg) translateY(-1px); }
+  65%, 100% { transform: rotate(0); }
+}
+@keyframes avatar-nod {
+  22% { transform: translateY(2px) scale(1.04,.91); }
+  53% { transform: translateY(-3px) scale(.98,1.04); }
+  78% { transform: translateY(1px) scale(1.02,.97); }
+}
+@keyframes avatar-shake {
+  25% { transform: translateX(-3px) rotate(-5deg); }
+  50% { transform: translateX(3px) rotate(4deg); }
+  75% { transform: translateX(-1px); }
+}

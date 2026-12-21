@@ -1,0 +1,320 @@
+{"id": "IR-001", "name": "اسنپ خودرو", "category": "تاکسی", "suggested": ["RIDE"], "gate": "منع صریح", "wave": "۱", "status": "to_validate"}
+{"id": "IR-002", "name": "تپسی", "category": "تاکسی", "suggested": ["RIDE"], "gate": "مجوز احراز نشده", "wave": "۱", "status": "to_validate"}
+{"id": "IR-003", "name": "باسلام", "category": "خرید", "suggested": ["BUY", "AFTER", "SELL"], "gate": "دامنهٔ محدود", "wave": "۱", "status": "to_validate"}
+{"id": "IR-004", "name": "ترب", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "مجوز احراز نشده", "wave": "۱", "status": "to_validate"}
+{"id": "IR-005", "name": "دیجی‌کالا", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "مجوز احراز نشده", "wave": "۱", "status": "to_validate"}
+{"id": "IR-006", "name": "الوپیک", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "مسیر تجاری", "wave": "۱", "status": "to_validate"}
+{"id": "IR-007", "name": "نشان", "category": "مسیریابی", "suggested": ["RIDE", "LOCAL"], "gate": "دامنهٔ محدود", "wave": "۱", "status": "to_validate"}
+{"id": "IR-008", "name": "تور علی‌بابا", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "مجوز احراز نشده", "wave": "۱", "status": "to_validate"}
+{"id": "IR-009", "name": "پایانه‌ها", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "مسیر تجاری", "wave": "۱", "status": "to_validate"}
+{"id": "IR-010", "name": "بلو", "category": "بانک", "suggested": ["CASH"], "gate": "دادهٔ شخصی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-011", "name": "ماکسیم ایران", "category": "تاکسی", "suggested": ["RIDE"], "gate": "مجوز احراز نشده", "wave": "۲", "status": "to_validate"}
+{"id": "IR-012", "name": "پنجرهٔ ملی خدمات دولت هوشمند", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "دادهٔ شخصی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-013", "name": "آف‌دکور", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-014", "name": "ایسام", "category": "خرید", "suggested": ["BUY", "SELL"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-015", "name": "ایمالز", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-016", "name": "بانی‌مد", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-017", "name": "تپسی‌شاپ", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-018", "name": "تکنولایف", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-019", "name": "خانومی", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-020", "name": "دیوار", "category": "خرید", "suggested": ["BUY", "SELL", "HOME", "AUTO", "JOB"], "gate": "دامنهٔ محدود", "wave": "۲", "status": "to_validate"}
+{"id": "IR-021", "name": "زوبین زومیت", "category": "خرید", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-022", "name": "شیپور", "category": "خرید", "suggested": ["BUY", "SELL", "HOME", "AUTO", "JOB"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-023", "name": "لیارا", "category": "زیرساخت", "suggested": ["TECH"], "gate": "دامنهٔ محدود", "wave": "۲", "status": "to_validate"}
+{"id": "IR-024", "name": "پذیرش ۲۴", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "دادهٔ شخصی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-025", "name": "اسنپ‌فود", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی مستقل", "wave": "۲", "status": "to_validate"}
+{"id": "IR-026", "name": "اسنپ‌مارکت", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی مستقل", "wave": "۲", "status": "to_validate"}
+{"id": "IR-027", "name": "اُکالا", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-028", "name": "تپسی‌فود", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی مستقل", "wave": "۲", "status": "to_validate"}
+{"id": "IR-029", "name": "تپسی‌مارکت", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-030", "name": "دلینو", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "تأیید نشانی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-031", "name": "سوپرمارکت دیجی‌کالا", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "تأیید نشانی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-032", "name": "فیدیلیو", "category": "غذا و سوپرمارکت", "suggested": ["FOOD"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-033", "name": "برق من", "category": "قبض", "suggested": ["BILL"], "gate": "تأیید نشانی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-034", "name": "قبضینو", "category": "قبض", "suggested": ["BILL"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-035", "name": "پیشخوان ۲۴", "category": "قبض", "suggested": ["BILL"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-036", "name": "اسنپ‌باکس", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی مستقل", "wave": "۲", "status": "to_validate"}
+{"id": "IR-037", "name": "تیپاکس", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-038", "name": "رهگیری شرکت ملی پست", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "دادهٔ شخصی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-039", "name": "ماهکس", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-040", "name": "پادرو", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-041", "name": "پستکس", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-042", "name": "چاپار", "category": "مرسوله", "suggested": ["SHIP", "AFTER"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-043", "name": "بله", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "دامنهٔ محدود", "wave": "۲", "status": "to_validate"}
+{"id": "IR-044", "name": "روبیکا", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "دامنهٔ محدود", "wave": "۲", "status": "to_validate"}
+{"id": "IR-045", "name": "اتاقک", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-046", "name": "اسنپ‌تریپ", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی مستقل", "wave": "۲", "status": "to_validate"}
+{"id": "IR-047", "name": "اقامت۲۴", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-048", "name": "ایران هتل آنلاین", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-049", "name": "تریپ", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-050", "name": "جاباما", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-051", "name": "جاجیگا", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-052", "name": "رجا", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "تأیید نشانی", "wave": "۲", "status": "to_validate"}
+{"id": "IR-053", "name": "سفرمارکت", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-054", "name": "سفر۷۲۴", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-055", "name": "شب", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-056", "name": "فلای‌تودی", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-057", "name": "لست‌سکند", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-058", "name": "مستربلیط", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-059", "name": "همگردی", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-060", "name": "کارناوال", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-061", "name": "کجارو", "category": "گردشگری", "suggested": ["TRIP", "FUN"], "gate": "بررسی شرایط", "wave": "۲", "status": "to_validate"}
+{"id": "IR-062", "name": "آموزشیار دانشگاه آزاد", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-063", "name": "اسکای‌روم", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-064", "name": "ایسمینار", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-065", "name": "تأییدیهٔ تحصیلی آموزش و پرورش", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-066", "name": "راکت", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-067", "name": "سامان کتابخانه‌های عمومی", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-068", "name": "سامانهٔ جامع آزمون سراسری", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-069", "name": "سبزلرن", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-070", "name": "سجاد امور دانشجویان", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-071", "name": "سنجش و پذیرش دانشگاه آزاد", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-072", "name": "فرادرس", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-073", "name": "مای‌مدیو", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-074", "name": "مکتب‌خونه", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-075", "name": "مگیران", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-076", "name": "نورمگز", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-077", "name": "کانون فرهنگی آموزش", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-078", "name": "کوئرا", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-079", "name": "گلستان پیام نور", "category": "آموزش و پژوهش", "suggested": ["EDU", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-080", "name": "ازکی‌وام", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-081", "name": "تارا", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-082", "name": "دیجی‌پی", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-083", "name": "رده", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-084", "name": "قسطا", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-085", "name": "لندو", "category": "اعتبار", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-086", "name": "دیجی قطعه", "category": "الکترونیک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-087", "name": "شهر سخت‌افزار", "category": "الکترونیک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-088", "name": "لیون کامپیوتر", "category": "الکترونیک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-089", "name": "موبایل ایران", "category": "الکترونیک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-090", "name": "۱۹کالا", "category": "الکترونیک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-091", "name": "ایرانسل من", "category": "اپراتور", "suggested": ["BILL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-092", "name": "رایتل من", "category": "اپراتور", "suggested": ["BILL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-093", "name": "همراه من", "category": "اپراتور", "suggested": ["BILL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-094", "name": "آسیاتک", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-095", "name": "شاتل", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-096", "name": "صبانت", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-097", "name": "مبین‌نت", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-098", "name": "مخابرات ایران", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-099", "name": "های‌وب", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-100", "name": "پارس آنلاین", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-101", "name": "پیشگامان", "category": "اینترنت", "suggested": ["BILL", "TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-102", "name": "باجت", "category": "بانک", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-103", "name": "بانک اقتصاد نوین", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-104", "name": "بانک ایران زمین", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-105", "name": "بانک ایران و ونزوئلا", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-106", "name": "بانک تجارت", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-107", "name": "بانک توسعه تعاون", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-108", "name": "بانک توسعه صادرات ایران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-109", "name": "بانک خاورمیانه", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-110", "name": "بانک دی", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-111", "name": "بانک رفاه کارگران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-112", "name": "بانک سامان", "category": "بانک", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-113", "name": "بانک سرمایه", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-114", "name": "بانک سپه", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-115", "name": "بانک سینا", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-116", "name": "بانک شهر", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-117", "name": "بانک صادرات ایران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-118", "name": "بانک صنعت و معدن", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-119", "name": "بانک قرض الحسنه رسالت", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-120", "name": "بانک قرض الحسنه مهرایران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-121", "name": "بانک مرکزی", "category": "بانک", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-122", "name": "بانک مسکن", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-123", "name": "بانک ملت", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-124", "name": "بانک ملی ایران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-125", "name": "بانک پارسیان", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-126", "name": "بانک پاسارگاد", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-127", "name": "بانک کارآفرین", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-128", "name": "بانک کشاورزی", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-129", "name": "بانک گردشگری", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-130", "name": "موسسه اعتباری ملل", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-131", "name": "ویپاد", "category": "بانک", "suggested": ["CASH"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-132", "name": "پست بانک ایران", "category": "بانک", "suggested": ["CASH"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-133", "name": "اناردونی", "category": "برنامه", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-134", "name": "سیبچه", "category": "برنامه", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-135", "name": "مایکت", "category": "برنامه", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-136", "name": "کافه‌بازار", "category": "برنامه", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-137", "name": "آگاه", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-138", "name": "درگاه ذینفعان بازار سرمایه", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-139", "name": "سجام", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-140", "name": "مدیریت فناوری بورس تهران", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-141", "name": "کارگزاری مفید", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-142", "name": "کاریزما", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-143", "name": "کدال", "category": "بورس", "suggested": ["RATE", "NEWS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-144", "name": "ازکی", "category": "بیمه", "suggested": ["INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-145", "name": "بیمه دات کام", "category": "بیمه", "suggested": ["INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-146", "name": "تخفیف هات", "category": "تخفیف", "suggested": ["BUY", "FOOD", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-147", "name": "تخفیفان", "category": "تخفیف", "suggested": ["BUY", "FOOD", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-148", "name": "نت‌برگ", "category": "تخفیف", "suggested": ["BUY", "FOOD", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-149", "name": "تایم", "category": "تقویم", "suggested": ["DAY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-150", "name": "آنی‌رو", "category": "جاده", "suggested": ["RIDE", "TRIP", "AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-151", "name": "راهور ۱۲۰", "category": "جاده", "suggested": ["RIDE", "TRIP", "AUTO"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-152", "name": "سامانه ۱۴۱", "category": "جاده", "suggested": ["RIDE", "TRIP", "AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-153", "name": "ابلاغ الکترونیک قضایی", "category": "حقوقی", "suggested": ["CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-154", "name": "بنیاد وکلا", "category": "حقوقی", "suggested": ["CIV"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-155", "name": "ثنا", "category": "حقوقی", "suggested": ["CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-156", "name": "دادراه", "category": "حقوقی", "suggested": ["CIV"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-157", "name": "عدل ایران", "category": "حقوقی", "suggested": ["CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-158", "name": "بیتوته", "category": "خانه", "suggested": ["FOOD", "FIX"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-159", "name": "نمناک", "category": "خانه", "suggested": ["FOOD", "FIX"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-160", "name": "نی‌نی سایت", "category": "خانواده", "suggested": ["FAMILY"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-161", "name": "آخرین خبر", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-162", "name": "آی‌تی‌ایران", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-163", "name": "اعتمادآنلاین", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-164", "name": "ایرنا", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-165", "name": "ایسنا", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-166", "name": "ایلنا", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-167", "name": "باشگاه خبرنگاران جوان", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-168", "name": "برترین‌ها", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-169", "name": "تسنیم", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-170", "name": "جماران", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-171", "name": "خبر فارسی", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-172", "name": "خبر فوری", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-173", "name": "خبرآنلاین", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-174", "name": "خبرورزشی", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-175", "name": "خبرگزاری فارس", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-176", "name": "خبرگزاری مهر", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-177", "name": "دیجیاتو", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-178", "name": "روزنامه خراسان", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-179", "name": "زومجی", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-180", "name": "شرق", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-181", "name": "عصر ایران", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-182", "name": "فرارو", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-183", "name": "هفت صبح", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-184", "name": "همشهری آنلاین", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-185", "name": "ورزش سه", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-186", "name": "پیوست", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-187", "name": "چطور", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-188", "name": "گجت نیوز", "category": "خبر و رسانه", "suggested": ["NEWS"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-189", "name": "آچاره", "category": "خدمات خانه", "suggested": ["FIX", "HOME"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-190", "name": "خدمت از ما", "category": "خدمات خانه", "suggested": ["FIX"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-191", "name": "سنجاق", "category": "خدمات خانه", "suggested": ["FIX"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-192", "name": "املاک و اسکان", "category": "خدمات دولت", "suggested": ["CIV", "HOME"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-193", "name": "ثبت من", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-194", "name": "خودنویس", "category": "خدمات دولت", "suggested": ["HOME", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-195", "name": "درگاه ملی مجوزها", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-196", "name": "سخا پلیس", "category": "خدمات دولت", "suggested": ["CIV", "AUTO"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-197", "name": "سهیم ثبت احوال", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-198", "name": "میخک وزارت خارجه", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-199", "name": "نوبت تعویض پلاک", "category": "خدمات دولت", "suggested": ["CIV", "AUTO"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-200", "name": "کاتب", "category": "خدمات دولت", "suggested": ["CIV", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-201", "name": "یافتن کد پستی", "category": "خدمات دولت", "suggested": ["SHIP", "HOME", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-202", "name": "ایرانی‌کار", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-203", "name": "باما", "category": "خودرو", "suggested": ["AUTO", "SELL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-204", "name": "خودروبانک", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-205", "name": "خودرو۴۵", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-206", "name": "سایپا", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-207", "name": "همراه مکانیک", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-208", "name": "پدال", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-209", "name": "کارنامه", "category": "خودرو", "suggested": ["AUTO"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-210", "name": "راه‌آهن جمهوری اسلامی ایران", "category": "راه‌آهن", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-211", "name": "سفیر ریل آسیا", "category": "راه‌آهن", "suggested": ["TRIP"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-212", "name": "قطارهای فدک", "category": "راه‌آهن", "suggested": ["TRIP"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-213", "name": "آنتن", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-214", "name": "آپارات", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-215", "name": "بیپ‌تونز", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-216", "name": "تلوبیون", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-217", "name": "شنوتو", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-218", "name": "طرفداری", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-219", "name": "فوتبال ۳۶۰", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-220", "name": "فوتبالی", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-221", "name": "نماوا", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-222", "name": "هاشور", "category": "رسانه و ورزش", "suggested": ["NEWS", "FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-223", "name": "بیت ۲۴", "category": "رمزارز", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-224", "name": "بیت‌پین", "category": "رمزارز", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-225", "name": "تبدیل", "category": "رمزارز", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-226", "name": "نوبیتکس", "category": "رمزارز", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-227", "name": "والکس", "category": "رمزارز", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-228", "name": "آروان‌کلاد", "category": "زیرساخت", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-229", "name": "ایران‌سرور", "category": "زیرساخت", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-230", "name": "پارس‌پک", "category": "زیرساخت", "suggested": ["TECH"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-231", "name": "اسنپ‌دکتر", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-232", "name": "تی‌تک", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-233", "name": "جست‌وجوی اعضای نظام پزشکی", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-234", "name": "خدمات غیرحضوری تأمین اجتماعی", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-235", "name": "داروکده", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-236", "name": "دارویاب", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-237", "name": "درمانکده", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-238", "name": "دکتر ساینا", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-239", "name": "دکترتو", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-240", "name": "مثبت سبز", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-241", "name": "نوبت دات‌آی‌آر", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "حریم خصوصی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-242", "name": "نوبت درمان تأمین اجتماعی", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-243", "name": "نوبت وزارت بهداشت", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-244", "name": "پرتال درمان تأمین اجتماعی", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-245", "name": "پنجرهٔ شهروندی بیمه سلامت", "category": "سلامت", "suggested": ["CARE", "INS"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-246", "name": "سازمان هواشناسی کشور", "category": "شهر و محیط", "suggested": ["LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-247", "name": "سامانهٔ ۱۳۷ پلاس تهران", "category": "شهر و محیط", "suggested": ["LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-248", "name": "سامانهٔ ۱۹۵", "category": "شهر و محیط", "suggested": ["BILL", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-249", "name": "هما آب و فاضلاب", "category": "شهر و محیط", "suggested": ["BILL", "LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-250", "name": "پایش کیفی هوای کشور", "category": "شهر و محیط", "suggested": ["LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-251", "name": "پنجرهٔ هوشمند گاز", "category": "شهر و محیط", "suggested": ["BILL", "LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-252", "name": "کیفیت هوای تهران", "category": "شهر و محیط", "suggested": ["LOCAL"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-253", "name": "تهران من", "category": "شهرداری", "suggested": ["LOCAL", "CIV", "AUTO"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-254", "name": "درگاه شهرداری مشهد", "category": "شهرداری", "suggested": ["LOCAL", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-255", "name": "شهر الکترونیک شیراز", "category": "شهرداری", "suggested": ["LOCAL", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-256", "name": "میز خدمت شهرداری اصفهان", "category": "شهرداری", "suggested": ["LOCAL", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-257", "name": "پنجرهٔ شهروندی تبریز", "category": "شهرداری", "suggested": ["LOCAL", "CIV"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-258", "name": "طلاسی", "category": "طلا", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-259", "name": "طلاین", "category": "طلا", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-260", "name": "میلی", "category": "طلا", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-261", "name": "گلدیکا", "category": "طلا", "suggested": ["RATE"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-262", "name": "ایران‌کنسرت", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-263", "name": "تیوال", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-264", "name": "سینماتیکت", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-265", "name": "فیلم‌نت", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-266", "name": "فیلیمو", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-267", "name": "ملوتیک", "category": "فرهنگ و بلیت", "suggested": ["FUN"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-268", "name": "درگاه ملی خدمات مالیاتی", "category": "مالیات", "suggested": ["CIV", "FILE"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-269", "name": "زومیلا", "category": "مسکن", "suggested": ["HOME"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-270", "name": "ملک‌رادار", "category": "مسکن", "suggested": ["HOME"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-271", "name": "کیلید", "category": "مسکن", "suggested": ["HOME"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-272", "name": "بلد", "category": "مسیریابی", "suggested": ["RIDE", "LOCAL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-273", "name": "حمل‌ونقل عمومی تهران", "category": "مسیریابی", "suggested": ["RIDE", "LOCAL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-274", "name": "متروی تهران", "category": "مسیریابی", "suggested": ["RIDE", "LOCAL"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-275", "name": "الان چند", "category": "نرخ و بازار", "suggested": ["RATE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-276", "name": "بن‌بست", "category": "نرخ و بازار", "suggested": ["RATE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-277", "name": "سایت طلا", "category": "نرخ و بازار", "suggested": ["RATE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-278", "name": "شبکه اطلاع‌رسانی طلا و ارز", "category": "نرخ و بازار", "suggested": ["RATE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-279", "name": "نوسان", "category": "نرخ و بازار", "suggested": ["RATE"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-280", "name": "جیبیت", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-281", "name": "زرین‌پال", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-282", "name": "زیبال", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-283", "name": "سپ", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-284", "name": "شاپرک", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-285", "name": "نکست‌پی", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-286", "name": "وندار", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-287", "name": "پی‌استار", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-288", "name": "۷۲۴", "category": "پرداخت", "suggested": ["CASH", "AFTER"], "gate": "اختیار کاربر", "wave": "۳", "status": "to_validate"}
+{"id": "IR-289", "name": "اطلاعات پرواز فرودگاه‌های کشور", "category": "پرواز", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-290", "name": "ایران‌ایر هما", "category": "پرواز", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-291", "name": "شهر فرودگاهی امام خمینی", "category": "پرواز", "suggested": ["TRIP"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-292", "name": "فرودگاه مهرآباد", "category": "پرواز", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-293", "name": "هواپیمایی آتا", "category": "پرواز", "suggested": ["TRIP"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-294", "name": "هواپیمایی قشم", "category": "پرواز", "suggested": ["TRIP"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-295", "name": "هواپیمایی ماهان", "category": "پرواز", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-296", "name": "هواپیمایی کیش", "category": "پرواز", "suggested": ["TRIP"], "gate": "تأیید نشانی", "wave": "۳", "status": "to_validate"}
+{"id": "IR-297", "name": "دیجی‌استایل", "category": "پوشاک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-298", "name": "مدیسه", "category": "پوشاک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-299", "name": "کمدا", "category": "پوشاک", "suggested": ["BUY", "AFTER"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-300", "name": "آی‌گپ", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-301", "name": "ایتا", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-302", "name": "سروش‌پلاس", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-303", "name": "گفتینو", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-304", "name": "گپ", "category": "پیام‌رسان", "suggested": ["MSG", "FAMILY"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-305", "name": "انجام میدم", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-306", "name": "ایران استخدام", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-307", "name": "ایران‌تلنت", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-308", "name": "جابینجا", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-309", "name": "جاب‌ویژن", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-310", "name": "پارس‌کدرز", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-311", "name": "پونیشا", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-312", "name": "کاربوم", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-313", "name": "کارلنسر", "category": "کار و استخدام", "suggested": ["JOB"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-314", "name": "ایران‌کتاب", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-315", "name": "طاقچه", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-316", "name": "فیدیبو", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-317", "name": "نوار", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-318", "name": "واژه‌یاب", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-319", "name": "کتابراه", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}
+{"id": "IR-320", "name": "گنجور", "category": "کتاب و واژه", "suggested": ["NEWS", "EDU"], "gate": "بررسی شرایط", "wave": "۳", "status": "to_validate"}

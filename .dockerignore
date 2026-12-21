@@ -1,0 +1,16 @@
+*
+!package.json
+!package-lock.json
+!api/
+!memory/
+!channels/
+!devices/
+!scripts/
+!skills/
+!dist/
+**/*.test.mjs
+**/.*
+
+devices/macos/Hamrah.app/
+
+!stack/

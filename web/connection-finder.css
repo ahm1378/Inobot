@@ -1,0 +1,79 @@
+.space button.cfLaunch {
+  border-radius:999px;
+  background:var(--bar);
+  color:var(--text);
+  font-weight:550;
+  padding:10px 16px;
+}
+.space button.cfLaunch:hover {background:var(--hover)}
+.chat .reply .cfLaunch {margin-block:10px 4px;direction:rtl}
+.connectionFinder {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:20px;
+  line-height:1.75;
+  overflow-wrap:anywhere;
+}
+.connectionFinder :is(button,input) {min-height:42px}
+.connectionFinder button {gap:7px;line-height:1.55}
+.connectionFinder .cfGroup {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.connectionFinder .cfGroup>label {font-weight:620;font-size:15px}
+.connectionFinder strong {display:flex;align-items:center;gap:8px;font-size:15px}
+.connectionFinder small {display:block;color:var(--quiet);font-size:13px;line-height:1.8}
+.connectionFinder [role=alert] {font-size:14px;border-inline-start:2px solid currentColor;padding-inline-start:10px}
+.connectionFinder .cfSearch {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.connectionFinder input:not([type=checkbox]) {width:100%;background:var(--field);border-color:var(--edge)}
+.connectionFinder .cfSeparated {border-top:1px solid var(--line);padding-top:17px}
+.connectionFinder .cfActions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.connectionFinder .cfActions button {flex:1 1 auto;padding-inline:10px;font-size:14px}
+.connectionFinder .cfActions.cfSeparated button {border-radius:24px;font-size:13px}
+.connectionFinder .cfSuggested {border-color:var(--text);font-weight:620}
+.connectionFinder .cfBack {justify-self:start;min-height:32px;padding:0}
+.connectionFinder .connectionResult {display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bar)}
+.connectionFinder .connectionResult button {justify-self:start;font-size:14px}
+.connectionFinder .cfAddress,.modalBody .cfConnected bdi {
+  display:block;
+  text-align:left;
+  color:var(--quiet);
+  font:13px/1.65 ui-monospace,monospace;
+  overflow-wrap:anywhere;
+  user-select:text;
+}
+.modalBody .cfConnected summary {cursor:pointer;font-size:14px}
+.modalBody .cfConnected bdi {padding-block:3px}
+.connectionFinder .cfChoices {overflow:auto;max-height:min(42dvh,350px);scrollbar-width:thin}
+.connectionFinder .cfChoices label {
+  display:grid;
+  align-items:start;
+  grid-template-columns:18px minmax(0,1fr);
+  gap:10px;
+  padding:12px 8px;
+  cursor:pointer;
+  border-top:1px solid var(--line);
+}
+.connectionFinder .cfChoices input[type=checkbox] {width:18px;height:18px;min-height:0;margin:3px 0}
+.connectionFinder .cfChoices label:has(input:checked) {background:var(--selected)}
+.connectionFinder .cfChoices label:has(input:disabled) {opacity:.55;cursor:default}
+.connectionFinder .cfChoices bdi {font:600 14px/1.6 ui-monospace,monospace}
+.connectionFinder .cfChoices small {text-align:start;margin-top:3px}
+@media(max-width:520px) {
+  .connectionFinder input:not([type=checkbox]) {font-size:16px}
+  .connectionFinder .cfSearch button {padding-inline:11px}
+  .connectionFinder .cfActions:not(.cfSeparated) {display:grid;grid-template-columns:minmax(0,1fr);text-align:center}
+  .connectionFinder .cfActions.cfSeparated button {padding-inline:9px}
+}
+.connectionFinder .cfLogin {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:12px;
+  background:var(--text);
+  color:var(--bar);
+  text-decoration:none;
+  flex-wrap:wrap;
+}
+.connectionFinder .cfLogin bdi {min-width:0;overflow-wrap:anywhere}
+.connectionFinder #cfPair {text-align:center;letter-spacing:.14em;font:600 16px ui-monospace,monospace}

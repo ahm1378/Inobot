@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /opt/hamrah/agy-runtime/qemu-x86_64 -cpu max /var/lib/hamrah-agy/.local/bin/agy "$@"

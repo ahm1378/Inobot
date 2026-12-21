@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نصب همراه روی موبایل (iOS و Android)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050507;color:#f5f5f7;font:15px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:28px 18px}
+main{max-width:540px;margin:0 auto;display:grid;gap:16px}
+.card{background:#0e0e12;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:20px}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:16px;margin:0 0 8px;color:#fff}
+p,li{color:#b4b4be;margin:0}
+ol{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#050507;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-top:12px}
+code{background:#18181f;padding:2px 7px;border-radius:6px;color:#e4e4ec;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>همراه · نسخهٔ موبایل</h1>
+    <p>کامپیوتری که از شما یاد می‌گیرد — روی iPhone، iPad و Android به‌صورت تمام‌صفحه اجرا می‌شود.</p>
+    <a class="btn" href="https://app.inobot.example">باز کردن مستقیم همراه</a>
+  </div>
+  <div class="card">
+    <h2>نصب روی آیفون و آیپد (iOS / iPadOS)</h2>
+    <ol>
+      <li>روش اول (پروفایل مستقیم): فایل <code>Hamrah-iOS.mobileconfig</code> داخل همین بسته را روی آیفون باز کنید و از بخش <b>Settings &gt; Profile Downloaded</b> گزینهٔ <b>Install</b> را بزنید تا آیکون تمام‌صفحهٔ «همراه» روی صفحهٔ اصلی اضافه شود.</li>
+      <li>روش دوم (سافاری): نشانی <code>https://app.inobot.example</code> را در Safari باز کنید، دکمهٔ <b>Share</b> را بزنید و <b>Add to Home Screen</b> را انتخاب کنید.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>نصب روی اندروید (Android)</h2>
+    <ol>
+      <li>نشانی <code>https://app.inobot.example</code> را در Chrome باز کنید و روی دکمهٔ <b>نصب اپ موبایل</b> یا گزینهٔ <b>Install app</b> در منوی مرورگر بزنید.</li>
+      <li>برای اتصال پوشهٔ فایل‌های اندروید از طریق Termux، اسکریپت <code>Connect-Android-Termux.sh</code> داخل همین بسته را اجرا کنید.</li>
+    </ol>
+  </div>
+</main>
+</body>
+</html>

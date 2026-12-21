@@ -1,0 +1,8 @@
+.teachStart{align-self:flex-start;padding:4px 8px;gap:6px;font-size:13px}
+.teaching.stack{gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bar);font-size:14px}
+.teaching .row{gap:5px}
+.teaching strong{display:flex;align-items:center;gap:6px}
+.teaching button{flex-shrink:0;font-size:13px}
+.teaching button:not(.icon){padding:6px 11px}
+.teachingPreview{font-size:14px}
+.teachingPreview p{white-space:pre-wrap;line-height:1.9;margin-top:8px}

@@ -1,0 +1,6 @@
+details.openApiConnect {display:block;border-top:1px solid var(--line);padding-block:12px 0}
+.openApiConnect summary {cursor:pointer;font-size:15px;font-weight:600;line-height:2.1}
+.openApiConnect > .cfGroup {margin-top:12px}
+.openApiConnect .cfChoices span {min-width:0}
+.openApiConnect .cfChoices label {border-radius:8px}
+.openApiConnect [role=alert] {margin-block:10px 0}

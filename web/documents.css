@@ -1,0 +1,98 @@
+dialog.documents {
+  width:min(820px,96vw);height:min(820px,92dvh);max-height:96dvh;
+  overflow:hidden;text-align:start;overflow-wrap:anywhere;accent-color:var(--text);font-size:14px
+}
+.documents[open] {display:flex;flex-direction:column}
+.documents :is(h1,h2,h3,p) {margin:0}
+.documents h1 {font-size:17px}
+.documents h2 {font-size:18px}
+.documents h3 {font-size:15px}
+.documents :is(small,p) {color:var(--quiet);font-size:13px;line-height:1.9}
+.documents small {font-size:12px}
+.documents :is(button,a) {gap:6px;max-width:100%;font-size:13px}
+.documents button:not(.icon),.documents a {min-height:39px;border-radius:11px;padding:8px 12px}
+.documents button:not(.icon,.primary),.documents a {background:var(--bar)}
+.documents a {display:inline-flex;align-items:center;color:inherit;text-decoration:none;border:1px solid var(--line)}
+.documents button:not(.primary):hover:enabled,.documents a:hover {color:var(--text);background:var(--hover)}
+.documents svg {flex:none;stroke-width:1.8}
+.documents :is(input:not([type=checkbox],[hidden]),textarea,select) {
+  font-size:14px;border:1px solid var(--edge);background:var(--field);color:var(--text);
+  width:100%;padding:10px 12px;border-radius:11px;min-height:43px;line-height:1.8
+}
+.documents textarea {resize:vertical;min-height:96px}
+.documents label {font-size:13px}
+.documents input[type=checkbox] {width:17px;height:17px;margin:0;flex:none;cursor:pointer}
+.docBar,.docRow,.docStatus,.docName,.docOptions label {display:flex;align-items:center;gap:8px}
+.docBar {padding:15px 23px;gap:11px}
+.docBar>span {background:var(--text);color:var(--page);width:35px;height:35px;display:grid;place-items:center;border-radius:12px}
+.docBar>.icon,.docStatus>.icon,.docRow>.docDelete,.docPicker>.docRow>button,.docMatch>.docRow>button {margin-inline-start:auto}
+.docNav {border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 20px;background:var(--bar)}
+.documents .docNav button {background:transparent;border-color:transparent;color:var(--quiet)}
+.documents .docNav button[aria-pressed=true] {background:var(--selected);color:var(--text);font-weight:650}
+.docStatus {background:var(--panel);padding:9px 22px;font-size:13px;max-height:26%;overflow:auto}
+.docStatus[role=alert] {border-inline-start:4px solid var(--text)}
+.docStatus .icon {width:26px;height:26px}
+@media (prefers-reduced-motion:no-preference) {
+  .docSpin {animation:doc-spin 1s linear infinite}
+  @keyframes doc-spin {to{transform:rotate(1turn)}}
+}
+.docPane {flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;padding:22px 26px 35px;scrollbar-color:var(--edge) transparent;scrollbar-width:thin}
+.docPane fieldset {border:0;min-width:0;padding:0;margin:0}
+.docStack,.docFile,.docMatch,.docEmpty {display:flex;flex-direction:column;gap:17px}
+.docStack>* {min-width:0}
+.docRow {flex-wrap:wrap}
+.docHeading p {margin-top:5px;max-width:74ch}
+.documents button.docZone {
+  background:var(--bar);border:1px dashed var(--edge);border-radius:16px;gap:15px;
+  padding:22px 15px;text-align:start;min-height:100px
+}
+.docZone strong {font-size:15px}
+.docZone small,.docName small,.docPart small {display:block;margin-top:3px}
+.documents button.docZone.dragging {border-color:var(--text);background:var(--hover)}
+.docEmpty {align-items:center;text-align:center;padding:35px 20px;gap:10px}
+.docEmpty>svg {margin-bottom:5px}
+.docNotice,.docFile,.docPicker,.docMatch,.docPart {border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--bar)}
+.docGallery,.docPair,.docOptions {display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.docFile {gap:10px}
+.docName {gap:10px;cursor:pointer}
+.docName span {min-width:0}
+.docName strong {font-size:14px}
+.docFile>.docRow {margin-top:auto;gap:5px}
+.documents .docFile button:not(.icon),.documents .docFile a {min-height:36px;font-size:12px;padding:6px 9px}
+.docFile:has(:checked),.docOptions label:has(:checked) {border-color:var(--edge);background:var(--selected)}
+.documents .docFile button.docTransfer {flex-basis:100%;background:transparent;color:var(--quiet);border-color:transparent;border-top-color:var(--line);border-radius:0}
+.docPair {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.docOptions {margin-top:12px;gap:6px;max-height:218px;overflow:auto;padding:3px;scrollbar-width:thin}
+.docOptions label {border:1px solid transparent;border-radius:10px;cursor:pointer;padding:9px;min-width:0}
+.docOptions label:hover {background:var(--hover)}
+.docOptions label:has(:disabled) {color:var(--quiet)}
+.docOptions label>small {flex:none}
+.docPart {display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,32%) auto;gap:10px;align-items:center}
+.docPart>small {grid-column:1/-1}
+.docMatch {gap:10px}
+.docMatch bdi {word-break:break-word}
+.docMatch .docRow>bdi {border-radius:8px;background:var(--selected);padding:2px 9px;font-size:13px}
+@media(max-width:690px) {
+  dialog.documents {width:97vw;height:96dvh;max-width:98vw}
+  .docBar {padding:11px 14px;gap:9px}
+  .docBar>span {width:31px;height:31px;border-radius:10px}
+  .documents h1 {font-size:15px}
+  .docNav {gap:3px;padding:6px}
+  .documents .docNav button {padding:7px 0;flex-direction:column;gap:4px;font-size:12px}
+  .docStatus {padding:8px 13px}
+  .docPane {padding:16px 14px max(22px,env(safe-area-inset-bottom))}
+  .docStack {gap:14px}
+  .docGallery,.docOptions,.docPair {grid-template-columns:minmax(0,1fr)}
+  .docNotice,.docFile,.docPicker,.docMatch,.docPart {padding:13px}
+  .documents :is(input:not([type=checkbox],[hidden]),textarea,select) {font-size:16px}
+  .documents .docFile button:not(.icon),.documents .docFile a {min-height:40px}
+  .docPart {grid-template-columns:minmax(0,1fr) auto}
+  .docPart>div:first-child {grid-column:1/-1}
+}
+@media(max-width:365px){
+  .documents .docNav button {font-size:11px}
+  .docPane {padding-inline:10px}
+}
+.docSelection{display:flex;align-items:center;gap:6px;overflow:auto;max-height:92px;flex-wrap:wrap;padding:6px 0}
+.docSelection button{font-size:13px;border-radius:20px;gap:6px;padding:5px 10px;max-width:100%;border:1px solid #8884}
+.docSelection bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}

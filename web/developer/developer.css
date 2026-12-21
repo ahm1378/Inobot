@@ -1,0 +1,163 @@
+/* Mobile-first 320px-safe Developer Workspace styles (T018 & T032) */
+.devInboxRoot,
+.devStartCard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.devStartCard {
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.28));
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--surface, rgba(128, 128, 128, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.devCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.devLangSwitch {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.3));
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+
+.devGoalText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.devBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.devBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(120, 120, 120, 0.14);
+  max-width: 100%;
+}
+
+.devBadge.independent {
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+}
+
+.devBadge.blocked {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+
+.devStopReason {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.devMetaGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.devCardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.devCardActions button,
+.devCardActions a.devDownloadBtn {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 36px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.devFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.devFilterChip {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.25));
+  background: transparent;
+  cursor: pointer;
+}
+
+.devFilterChip.active {
+  background: var(--fg, #111);
+  color: var(--bg, #fff);
+}
+
+.devRunCard {
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.24));
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.devRunDetailBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.devPatchPreview {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  white-space: pre-wrap;
+  word-break: break-all;
+}

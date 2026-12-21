@@ -1,0 +1,192 @@
+x-computer: &computer
+  image: hamrah-computer:1
+  profiles: [computers]
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=280m,mode=1777"]
+  shm_size: 192m
+  mem_limit: 1450m
+  cpus: 1.6
+  pids_limit: 260
+  healthcheck:
+    test: ["CMD", "node","-e","fetch('http://127.0.0.1:7920/health').then(r=>process.exit(r.ok?0:1))"]
+    start_period: 15s
+    interval: 35s
+    timeout: 5s
+    retries: 3
+x-browse: &browse
+  image: hamrah-browse:1
+  profiles: [browsers]
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,nosuid,nodev,noexec,mode=1777,size=240m"]
+  shm_size: 120m
+  mem_limit: 768m
+  pids_limit: 175
+  cpus: 1
+  healthcheck:
+    test: ["CMD", "node","-e","require('node:net').connect(7900,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+    start_period: 12s
+    interval: 30s
+    timeout: 4s
+    retries: 3
+x-desk: &desk
+  image: hamrah-desktop:1
+  profiles: [desktops]
+  pull_policy: never
+  restart: unless-stopped
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,nosuid,nodev,noexec,mode=1777,size=160m"]
+  mem_limit: 480m
+  pids_limit: 80
+  cpus: 0.8
+  healthcheck:
+    test: ["CMD", "/usr/bin/python3", "-c", "import socket; socket.create_connection(('127.0.0.1',7890),2).close()"]
+    start_period: 6s
+    interval: 30s
+    timeout: 4s
+    retries: 3
+services:
+  egress:
+    build: {context: ., dockerfile: computer/Proxy.Dockerfile}
+    profiles: [computers]
+    environment:
+      COMPUTER_DENY_IPS: "${COMPUTER_DENY_IPS:-}"
+    networks: [outbound,pcnet1,pcnet2,pcnet3,reponet]
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.6
+    mem_limit: 180m
+    pids_limit: 40
+  computer1:
+    <<: *computer
+    build: ./computer
+    networks: [pcnet1]
+    environment:
+      COMPUTER_TOKEN: "${COMPUTER_TOKEN_1:-}"
+      HTTPS_PROXY: http://egress:3128
+    volumes: ["pcstore1:/work"]
+  computer2:
+    <<: *computer
+    networks: [pcnet2]
+    environment:
+      COMPUTER_TOKEN: "${COMPUTER_TOKEN_2:-}"
+      HTTPS_PROXY: http://egress:3128
+    volumes: ["pcstore2:/work"]
+  computer3:
+    <<: *computer
+    networks: [pcnet3]
+    environment:
+      COMPUTER_TOKEN: "${COMPUTER_TOKEN_3:-}"
+      HTTPS_PROXY: http://egress:3128
+    volumes: ["pcstore3:/work"]
+  hamrah:
+    networks: [default,desknet1,desknet2,desknet3,webnet1,webnet2,webnet3,pcnet1,pcnet2,pcnet3]
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8787:8787"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./state:/data","/run/hamrah-forge:/run/hamrah-forge:ro","/opt/hamrah/apps/routes:/run/hamrah-apps:ro","/run/hamrah-agy:/run/hamrah-agy:ro"]
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    shm_size: 128m
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 180
+    healthcheck:
+      test: ["CMD", "node","-e","require('http').get('http://127.0.0.1:8787/health',{headers:{Host:new URL(process.env.BASE_URL).host}},r=>process.exit(r.statusCode===200?0:1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 8s
+      retries: 3
+  ollama:
+    image: ollama/ollama@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+    profiles: [local]
+    restart: unless-stopped
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "10m"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "12"
+    volumes: ["models:/root/.ollama"]
+    cpus: 5
+    mem_limit: 6g
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  desk1:
+    <<: *desk
+    build: ./cloud
+    networks: [desknet1]
+    environment:
+      DESK_TOKEN: "${DESK_TOKEN_1:-}"
+    volumes: ["deskdata1:/work"]
+  desk2:
+    <<: *desk
+    networks: [desknet2]
+    environment:
+      DESK_TOKEN: "${DESK_TOKEN_2:-}"
+    volumes: ["deskdata2:/work"]
+  desk3:
+    <<: *desk
+    networks: [desknet3]
+    environment:
+      DESK_TOKEN: "${DESK_TOKEN_3:-}"
+    volumes: ["deskdata3:/work"]
+  browse1:
+    <<: *browse
+    build: ./browse
+    networks: [webnet1]
+    environment:
+      BROWSER_TOKEN: "${BROWSER_TOKEN_1:-}"
+  browse2:
+    <<: *browse
+    networks: [webnet2]
+    environment:
+      BROWSER_TOKEN: "${BROWSER_TOKEN_2:-}"
+  browse3:
+    <<: *browse
+    networks: [webnet3]
+    environment:
+      BROWSER_TOKEN: "${BROWSER_TOKEN_3:-}"
+networks:
+  pcnet1: {internal: true}
+  pcnet2: {internal: true}
+  pcnet3: {internal: true}
+  outbound: {}
+  webnet1: {internal: true}
+  webnet2: {internal: true}
+  webnet3: {internal: true}
+  desknet1: {internal: true}
+  desknet2: {internal: true}
+  desknet3: {internal: true}
+  reponet: {internal: true}
+volumes:
+  pcstore1:
+  pcstore2:
+  pcstore3:
+  models:
+  deskdata1:
+  deskdata2:
+  deskdata3:

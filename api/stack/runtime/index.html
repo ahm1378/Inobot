@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>فضای کار</title>
+  <link rel="preload" href="./font.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./client.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 32 32"><path d="M3 11 16 4l13 7-13 7z" fill="currentColor"/><path d="m3 17 13 7 13-7M3 22l13 7 13-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m5-4 5-5-5-5m5 5H8"/></symbol>
+      <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="filter-icon" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+      <symbol id="sort-icon" viewBox="0 0 24 24"><path d="M7 4v16m-4-4 4 4 4-4M12 5h9m-9 5h6m-6 5h3"/></symbol>
+      <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15 11-11q2-2 4 0l1 1q2 2 0 4L9 20l-6 1zM14 5l5 5"/></symbol>
+      <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m4 0-1 13q0 2-2 2H8q-2 0-2-2L5 6m5 4v7m4-7v7"/></symbol>
+      <symbol id="inbox" viewBox="0 0 24 24"><path d="M2 13l4-9h12l4 9v6q0 1-1 1H3q-1 0-1-1zm0 0h6l2 3h4l2-3h6"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="loading" class="loading">
+    <span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg></span>
+    <p id="load-status" role="status">کمی صبر کنید…</p>
+    <button id="retry" hidden>تلاش دوباره</button>
+  </main>
+
+  <main id="guest" hidden>
+    <section class="intro">
+      <span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg></span>
+      <div class="intro-text">
+        <h1 id="intro-title"></h1>
+        <p id="intro-description"></p>
+      </div>
+      <svg class="sculpture" viewBox="-270 -220 540 440" fill="none" stroke="currentColor" stroke-width=".92" aria-hidden="true">
+        <defs>
+          <ellipse id="ring" cx="64" cy="-2" rx="159" ry="81" transform="rotate(-27)"/>
+          <g id="section">
+            <use href="#ring"/><use href="#ring" transform="rotate(4)"/>
+            <use href="#ring" transform="rotate(8)"/><use href="#ring" transform="rotate(12)"/>
+            <use href="#ring" transform="rotate(16)"/>
+          </g>
+          <g id="segment">
+            <use href="#section"/><use href="#section" transform="rotate(20)"/>
+            <use href="#section" transform="rotate(40)"/><use href="#section" transform="rotate(60)"/>
+            <use href="#section" transform="rotate(80)"/><use href="#section" transform="rotate(100)"/>
+          </g>
+        </defs>
+        <g transform="rotate(-20) scale(1.16 .72)">
+          <use href="#segment"/><use href="#segment" transform="rotate(120)"/><use href="#segment" transform="rotate(240)"/>
+        </g>
+      </svg>
+    </section>
+    <div class="auth-panel">
+      <form id="auth" class="stack">
+        <h2 id="auth-heading">خوش آمدید</h2>
+        <div class="switch" role="group" aria-label="انتخاب روش ورود">
+          <button type="button" id="login" aria-pressed="true">ورود</button>
+          <button type="button" id="register" aria-pressed="false">ساخت حساب</button>
+        </div>
+        <label>نام کاربری
+          <input id="name" name="name" dir="auto" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="name-help">
+          <small id="name-help" hidden>۳ تا ۳۲ نویسه، شامل حروف، عدد، خط تیره یا زیرخط</small>
+        </label>
+        <div>
+          <label for="password">رمز عبور</label>
+          <div class="password">
+            <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required minlength="10" maxlength="128" aria-describedby="password-help">
+            <button type="button" id="reveal" class="icon" aria-label="نمایش رمز عبور" aria-pressed="false"><svg aria-hidden="true"><use href="#eye"/></svg></button>
+          </div>
+          <small id="password-help" hidden>حداقل ۱۰ نویسه</small>
+        </div>
+        <p class="error" id="auth-error" role="alert"></p>
+        <button id="auth-submit" class="primary" type="submit"><span>ورود به حساب</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+    </div>
+  </main>
+
+  <main id="workspace" hidden>
+    <header>
+      <div class="wrap bar">
+        <span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg></span>
+        <strong id="brand"></strong>
+        <bdi id="username"></bdi>
+        <button class="plain" id="logout" aria-label="خروج از حساب"><svg aria-hidden="true"><use href="#exit"/></svg><span>خروج</span></button>
+      </div>
+    </header>
+    <div class="wrap content">
+      <div class="heading">
+        <div><h1 id="list-title" tabindex="-1"></h1><p id="description"></p></div>
+        <button id="add-item" class="primary"><svg aria-hidden="true"><use href="#plus"/></svg><span></span></button>
+      </div>
+      <section id="metrics" aria-label="خلاصهٔ کل"></section>
+      <section class="collection" aria-labelledby="list-title">
+        <div class="toolbar">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#magnifier"/></svg>
+            <input type="search" dir="auto" id="search" aria-label="جست‌وجو">
+          </label>
+          <button id="toggle-filters" aria-expanded="false" aria-controls="filters">
+            <svg aria-hidden="true"><use href="#filter-icon"/></svg>فیلتر<span id="filter-count" hidden></span>
+          </button>
+          <label class="sort">
+            <svg aria-hidden="true"><use href="#sort-icon"/></svg>
+            <select id="sort" aria-label="مرتب‌سازی">
+              <option value="new">تازه‌ترین</option>
+              <option value="old">قدیمی‌ترین</option>
+              <option value="title">الفبایی</option>
+            </select>
+          </label>
+        </div>
+        <div id="filters" hidden></div>
+        <div class="results">
+          <p id="count" role="status"></p><button id="clear" class="plain" hidden>پاک کردن فیلترها</button>
+        </div>
+        <div id="columns" class="columns" aria-hidden="true"></div>
+        <ul id="records"></ul>
+        <div id="empty" hidden>
+          <span class="empty-mark"><svg aria-hidden="true"><use href="#inbox"/></svg></span>
+          <h2 id="empty-title"></h2>
+          <p id="empty-copy"></p>
+          <button class="plain" id="empty-action"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="editor-form" class="stack">
+      <div class="dialog-head">
+        <h2 id="editor-heading"></h2>
+        <button class="icon" type="button" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      </div>
+      <div id="fields"></div>
+      <p class="error" id="editor-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="save">ذخیره</button>
+        <button type="button" data-close>انصراف</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="deletion" aria-labelledby="delete-heading" aria-describedby="delete-message">
+    <form id="delete-form" class="stack">
+      <h2 id="delete-heading"></h2>
+      <p id="delete-message"></p>
+      <p class="error" id="delete-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="confirm-delete">حذف</button>
+        <button type="button" id="cancel-delete" autofocus data-close>انصراف</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

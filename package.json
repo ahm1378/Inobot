@@ -1,0 +1,43 @@
+{
+  "name": "inobot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node web/build.mjs",
+    "start": "node --env-file-if-exists=.env api/server.mjs",
+    "dev": "npm run build && npm start",
+    "invite": "node --env-file-if-exists=.env scripts/invite.mjs",
+    "test": "node --test --test-concurrency=3",
+    "check:ui": "node scripts/check-ui.mjs",
+    "test:quick": "node --test test/budget.test.mjs test/price-list.test.mjs test/source-search.test.mjs test/computer-url.test.mjs test/daily-foundation.test.mjs"
+  },
+  "dependencies": {
+    "ipaddr.js": "2.5.0",
+    "parse5": "8.1.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "1.63.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/vazirmatn": "5.3.1",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.94.0",
+    "playwright": "1.63.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "three": "^0.187.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahm1378/Inobot.git"
+  },
+  "description": "A self-hosted, Persian-first personal assistant with chat, tools, memory and optional device workspaces."
+}

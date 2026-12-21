@@ -1,0 +1,230 @@
+.space.light{
+  --page:#fbfbfb;--bar:#f5f5f5;--selected:#e5e5e5;--text:#191919;--quiet:#646464;--assistant-color:#000;
+  --reply:#f0f0f0;--inline:#e8e8e8;--soft-line:#eaeaea;
+  --float-shadow:0 4px 13px #0000000d,0 1px 3px #00000005
+}
+.space.dark{
+  --page:#111;--bar:#181818;--raised:#232323;--selected:#323232;--assistant-color:#fff;
+  --reply:#222;--inline:#303030;--soft-line:#343434;
+  --float-shadow:0 4px 14px #0003,0 1px 3px #0002
+}
+
+/* Use the Mac's native Persian and Latin faces in conversations only.
+   The packaged font remains available on devices without those faces. */
+.space :is(.primaryBot,.navInfo,.connectApps,.botHeading,.share,.turn .bubble,.reply .answer,.composer textarea){
+  font-family:"Helvetica Neue","Geeza Pro","Noto Naskh Arabic","Vazirmatn Variable",sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+
+/* The account and the pinned assistant stay in place as the list scrolls. */
+.space aside{
+  width:336px;flex-shrink:0;padding:15px 14px max(19px,env(safe-area-inset-bottom));
+  position:relative;overflow:hidden;border-right:1px solid var(--line)
+}
+.space .sidebarHead{margin-inline:4px;gap:12px;min-height:43px}
+.sidebarHead .icon:not(:first-child),.sideActions .connectApps,.chat .head :is(.botHeading,.share){
+  color:var(--text);background:var(--raised);border:1px solid var(--soft-line);border-radius:999px;
+  height:43px;line-height:1.55;font-size:18px;font-weight:400
+}
+.sidebarHead .icon:not(:first-child){width:43px}
+.sidebarHead .icon:not(:first-child) svg{stroke-width:1.8}
+.space aside .icon:first-child{color:var(--quiet);width:32px;height:34px}
+.space aside .lower{
+  position:absolute;top:19px;left:53px;padding:0;margin:0;
+  display:flex;align-items:center;gap:1px
+}
+.lower button{width:33px;height:34px;justify-content:center;padding:0}
+.lower svg{color:var(--quiet)}
+.space .primaryBot{
+  background:none;border:none;align-self:center;flex:none;flex-direction:column;gap:8px;
+  margin:35px auto 24px;padding:0;max-width:98%;font-size:16px;font-weight:400;line-height:1.5
+}
+.primaryBot bdi{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primaryBot .face .star{
+  background:#fa940a;color:#fff;position:absolute;bottom:-5px;right:-5px;
+  display:grid;place-items:center;width:25px;height:25px;border:3px solid var(--bar);border-radius:50%
+}
+.primaryBot .face .dot{left:3px;bottom:2px}
+.primaryBot:hover bdi{text-decoration:underline;text-underline-offset:4px}
+.space .rosterSearch{margin:18px 3px 14px}
+.space .rosterSearch input{font-size:16px;padding:9px 0}
+.space aside nav{min-height:0!important;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:14px}
+.space aside nav button{
+  height:65px;padding:8px 11px;margin:0 0 5px;gap:12px;
+  border-radius:14px;line-height:1.5
+}
+.space aside nav .avatar{width:42px;height:42px}
+.space aside nav .navInfo .row{font-size:18px;font-weight:400}
+.space aside nav .navInfo .row bdi:dir(rtl){font-weight:600}
+.space aside nav .navInfo :is(bdi,.sub){text-align:left}
+.space aside nav .navInfo .sub{font-size:16px;font-weight:400;color:var(--quiet)}
+.sideActions{
+  display:flex;align-items:center;gap:10px;padding:0 5px 0 10px;
+  flex:none;position:relative
+}
+.sideActions::before{
+  content:'';position:absolute;bottom:100%;inset-inline:-10px;height:36px;
+  background:linear-gradient(to top,var(--bar),transparent);pointer-events:none
+}
+.sideActions .profile,.sideActions .initial,.sideActions .icon{
+  display:grid;place-items:center;padding:0;width:43px;height:43px;border-radius:50%;flex:none
+}
+.sideActions .initial{
+  background:var(--selected);color:var(--quiet);font-size:17px;font-weight:500;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent)
+}
+.sideActions .icon{background:#1984f7;color:white}
+.space .sideActions .icon:hover,.sideActions .icon[aria-pressed=true]{background:#0768d6;color:#fff}
+.sideActions .profile:hover .initial,.sideActions .connectApps:hover,.sidebarHead .icon:not(:first-child):hover,
+.chat .head :is(.botHeading,.share):hover{background:var(--hover);color:var(--text)}
+
+/* Floating chat title, independent of message length and the computer pane. */
+.space .chat{position:relative;container:chat / inline-size}
+.chat .head{
+  position:absolute;top:0;inset-inline:0;z-index:1;pointer-events:none;
+  min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;border:none;
+  padding:12px 12px 17px;
+  background:linear-gradient(var(--page),color-mix(in srgb,var(--page) 75%,transparent) 50%,transparent)
+}
+.chat .head button{pointer-events:auto}
+.headActions,.shareActions,.chatTools{gap:1px;min-width:0}
+.headActions,.shareActions{
+  background:color-mix(in srgb,var(--page) 84%,transparent);backdrop-filter:blur(8px);
+  border-radius:24px;width:fit-content
+}
+.headActions>.icon[aria-expanded],.chatTools span{display:none}
+.shareActions{justify-self:end}
+.chat .head .botHeading{
+  max-width:min(47cqw,430px,100cqw - 356px);padding:0 16px 0 11px;height:48px;gap:9px;
+  box-shadow:var(--float-shadow)
+}
+.head .botHeading .avatar{height:27px;width:27px}
+.head .botHeading strong{font-size:18px;font-weight:400}
+.chat .head .share{padding:0 18px;font-size:17px}
+.head .share svg{display:none}
+.chat .stream{scroll-padding-top:82px;direction:ltr}
+.chat .content,.chat footer{max-width:1120px;padding-inline:19px;direction:rtl}
+.chat .content{padding-top:73px}
+.chat .hello{padding-top:16px}
+.hello .ideas button{font-size:15px}
+.chat .turn{padding-top:8px}
+.chat .reply,.space .turn .bubble{max-width:80%}
+.chat .reply .answer,.space .turn .bubble{
+  padding:7px 14px;border:1px solid var(--line);border-radius:22px;
+  font-size:18px;font-weight:400;line-height:1.48
+}
+.chat .reply .answer{background:var(--reply);margin-left:0}
+.chat .reply .codingProgress:has(.macProposal){margin-right:auto;margin-left:0}
+.chat .codingProgress .macProposal{border-radius:20px;background:var(--raised);padding:14px 16px}
+.chat .codingProgress .macProposal .codingState{background:var(--panel);color:var(--quiet);font-weight:450}
+.chat .macProposal strong{font-size:15px;min-width:0}
+.chat .macProposal summary{cursor:pointer;font-size:14px;margin-top:8px;line-height:1.75}
+.chat .macProposal small{line-height:1.7;font-size:14px}
+.space .turn .bubble{background:var(--raised);margin-bottom:20px}
+.chat .answer p+p,.chat .answer :is(ul,ol){margin-block:12px}
+.chat .answer :is(ul,ol){padding-inline-start:25px}
+.chat .answer :is(ul,ol) :is(ul,ol){margin-block:0}
+.chat .answer li+li{margin-block-start:4px}
+.chat .answer li::marker{color:var(--quiet)}
+.chat .answer>:last-child{margin-bottom:0}
+.chat .answer>:first-child{margin-top:0}
+.chat .answer :not(pre)>code{
+  color:var(--quiet);background:var(--inline);font:400 .95em Menlo,ui-monospace,monospace;
+  padding:.03em .28em;line-height:inherit;box-decoration-break:clone
+}
+.chat .answer pre{background:var(--raised)}
+.chat .turn-artifacts{gap:13px;width:min(404px,100%);margin:12px auto 14px 0}
+.chat .turn-artifacts .artifact-card{
+  background:var(--raised);border-radius:25px;padding:8px 12px;
+  box-shadow:var(--float-shadow)
+}
+.chat .turn-artifacts .artifact-open{font-size:18px;line-height:1.45}
+.chat .turn-artifacts .artifact-open small{font-size:15px}
+.chat .turn-artifacts .artifact-card>.row{direction:ltr}
+.chat .turn-artifacts .artifact-open svg:first-child{width:25px;height:31px;color:var(--quiet)}
+.chat .receipt{margin-bottom:7px}
+.chat .tools{margin-top:7px}
+@media(hover:hover) and (pointer:fine){
+  .chat .turn:not(:hover,:focus-within) .handoff-links .ghost[aria-expanded=false]{opacity:0}
+}
+
+/* Composer */
+.chat footer{padding-block:10px max(19px,env(safe-area-inset-bottom))}
+.space .chat .composer{
+  min-height:53px;border-color:var(--line);border-radius:27px;
+  padding:8.5px 9px;gap:9px;background:var(--raised);
+  box-shadow:0 2px 9px #0000000d,0 1px 3px #00000006
+}
+.space .chat .composer:focus-within{border-color:var(--edge)}
+.chat .composer :is(.icon,.send){
+  display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%
+}
+.chat .composer :is(.plus,.micControl .send){
+  color:var(--quiet);background:var(--reply);box-shadow:inset 0 0 0 1px var(--line)
+}
+.chat .composer :is(.plus,.micControl .send):hover{color:var(--text);background:var(--hover)}
+.chat .composer :is(.plus,.micControl .send,.voiceQuick) svg{stroke-width:2.5}
+.chat .composer textarea{
+  padding:4px 1px;line-height:26px;min-height:34px;font-size:18px;font-weight:400;text-align:start
+}
+.chat .composer textarea:placeholder-shown{text-align:left}
+.chat .composer textarea::placeholder{color:color-mix(in srgb,var(--quiet) 72%,var(--raised))}
+.chat .composer .pop{min-width:min(245px,87cqw);max-width:92cqw}
+.chat .composer .pop button{font-size:15px}
+@media(min-width:1041px) and (max-width:1170px){
+  .space:has(.computer) aside{width:302px}
+}
+@media(max-width:760px){
+  .space aside{position:fixed;left:0;right:auto;top:0;z-index:4}
+}
+@media(max-height:610px){
+  .space aside{padding-block:7px}
+  .space .primaryBot{margin:10px auto;gap:2px}
+  .primaryBot .avatar.big{width:48px;height:48px}
+  .space aside .lower{top:11px}
+}
+@media(max-width:350px){
+  .space aside .lower{left:48px;gap:0}
+  .lower button{width:28px}
+  .space .sidebarHead{gap:5px}
+  .sideActions .connectApps{font-size:14px;padding-inline:4px}
+}
+@container chat (max-width:620px){
+  .chat .head{padding:8px 9px 14px;gap:4px}
+  .chat .head .botHeading{height:41px;gap:6px;padding:0 10px 0 7px;max-width:42cqw}
+  .head .botHeading strong{font-size:15px}
+  .chat .head .share{height:36px;width:36px;padding:0}
+  .head .share span{display:none}
+  .head .share svg{display:block}
+  .chat .content,.chat footer{padding-inline:11px}
+  .chat .content{padding-top:58px}
+  .chat .stream{scroll-padding-top:64px}
+  .chat .reply{max-width:96%}
+  .space .turn .bubble{max-width:86%}
+  .chat .reply .answer,.space .turn .bubble{font-size:16px;line-height:1.6;padding:9px 12px;border-radius:19px}
+  .chat .turn-artifacts .artifact-open{font-size:15px}
+  .chat .turn-artifacts .artifact-open small{font-size:13px}
+  .chat .turn-artifacts .artifact-card{padding:4px 7px;border-radius:18px}
+  .space .chat .composer{gap:6px;min-height:48px;padding:6px}
+  .chat .composer textarea{font-size:16px}
+  .chat footer{padding-block:7px max(11px,env(safe-area-inset-bottom))}
+  .hello .ideas button{font-size:14px}
+}
+@container chat (max-width:560px){
+  .chat .head .icon{width:34px}
+  .headActions>.icon[aria-expanded]{display:flex}
+  .headActions>.icon[aria-expanded=false]+.chatTools{display:none}
+  .headActions .chatTools{
+    position:absolute;top:calc(100% + 9px);left:0;flex-direction:column;direction:rtl;
+    background:var(--raised);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:6px;min-width:184px;pointer-events:auto
+  }
+  .chat .head .chatTools .icon{width:100%;height:42px;padding:0 10px;justify-content:start;border-radius:12px;color:var(--text)}
+  .chatTools span{display:inline}
+  .chat .head .botHeading{justify-self:center;max-width:calc(100cqw - 174px)}
+}
+@container chat (max-width:365px){
+  .chat .head{padding-inline:4px}
+  .chat .head .icon{width:27px}
+  .chat .head .botHeading .avatar{width:21px;height:21px}
+}

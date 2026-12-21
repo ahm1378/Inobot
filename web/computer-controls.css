@@ -1,0 +1,41 @@
+.viewer.personalDesktop .viewTools{gap:4px;container-type:inline-size}
+.personalDesktop .viewTools button{gap:5px;padding:7px 9px}
+.personalDesktop .viewTools button:not(:first-child){background:none;border-color:transparent}
+.personalDesktop .viewTools button:not(:first-child):hover{background:var(--hover)}
+.personalDesktop .viewTools button.icon{margin-inline-start:auto}
+.personalDesktop .desktopInfo:empty{display:none}
+.personalDesktop .desktopInfo{font-size:14px;line-height:1.75}
+.personalDesktop .loginShortcuts{flex-wrap:wrap;gap:6px;margin-block:3px}
+.personalDesktop .loginShortcuts button{display:inline-flex;align-items:center;gap:5px;border-radius:18px;padding:5px 10px;font-size:13px;line-height:1.6}
+.personalDesktop.enlarged .loginShortcuts{justify-content:center}
+.personalDesktop .currentSite{gap:6px;min-width:0;font-size:13px}
+.personalDesktop .currentSite bdi[dir=ltr]{overflow-wrap:anywhere;min-width:0}
+.personalDesktop .currentSite svg,.personalDesktop .siteTitle{color:var(--quiet)}
+.personalDesktop .currentSite svg{flex-shrink:0}
+.personalDesktop .hand.stack{gap:8px;container-type:inline-size}
+.personalDesktop .hand .quick{display:grid;grid-template-columns:1.35fr repeat(9,1fr);gap:4px}
+.personalDesktop .hand .quick button{padding:7px 2px;min-width:0}
+.personalDesktop .privateHint button{flex-shrink:0;color:var(--accent)}
+.personalDesktop .privateTyping{padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bar)}
+.personalDesktop .privateTyping strong{overflow-wrap:anywhere;font-weight:600;font-size:14px}
+.personalDesktop .privateTyping strong svg{color:var(--accent);vertical-align:middle;margin-right:6px}
+.personalDesktop .privateTyping .row{gap:6px}
+.personalDesktop .privateTyping input::placeholder{text-align:right}
+.personalDesktop.enlarged .hand{width:100%;max-width:680px;align-self:center}
+.personalDesktop.enlarged .viewTools{justify-content:center}
+.personalDesktop.enlarged .viewTools button.icon{margin:0}
+.personalDesktop.enlarged .desktopInfo{text-align:center}
+.personalDesktop.enlarged .currentSite{justify-content:center}
+.personalDesktop.enlarged .currentSite .siteTitle{flex:0 1 auto}
+.personalDesktop.enlarged .hand .quick{justify-content:center}
+@container (max-width:380px){
+  .personalDesktop .viewTools button{font-size:12px;padding-inline:6px}
+  .personalDesktop .viewTools button:not(:first-child):not(.icon) svg{display:none}
+}
+@container (max-width:340px){
+  .personalDesktop .hand .quick{grid-template-columns:repeat(5,1fr)}
+}
+@container (max-width:300px){
+  .personalDesktop .viewTools button{padding-inline:4px}
+  .personalDesktop .viewTools button:first-child svg{display:none}
+}

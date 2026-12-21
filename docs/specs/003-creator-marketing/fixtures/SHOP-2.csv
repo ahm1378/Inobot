@@ -1,0 +1,4 @@
+﻿row_id,order_id,status,amount_toman
+SHOP-2-1,O1,settled,500000
+SHOP-2-2,O2,settled,300000
+SHOP-2-3,O3,settled,400000

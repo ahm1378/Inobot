@@ -1,0 +1,14 @@
+.computer .watches { direction:rtl; min-width:0; border-top:1px solid var(--line); padding-block:8px; }
+.watches summary.row { padding:8px 4px; list-style:none; font-size:14px; }
+.watches summary::-webkit-details-marker { display:none; }
+.watches[open] summary svg:last-child { transform:rotate(180deg); }
+.watches .stack { gap:10px; padding:6px 2px; }
+.watches .watch-item { background:var(--panel); border-radius:14px; padding:10px 12px; font-size:13px; overflow-wrap:anywhere; }
+.watch-item strong { text-align:right; }
+.watch-item .watch-url { font-size:12px; line-height:1.55; margin:4px 0 8px; max-height:5em; overflow:auto; }
+.watch-item small { font-size:12px; display:block; }
+.watch-item .row:last-child { margin-top:6px; justify-content:space-between; }
+.watches button:not(.icon) { padding:6px 10px; font-size:13px; }
+.watch-item button:not(.icon) { background:var(--bar); }
+.watch-item button:not(.icon):hover { background:var(--hover); }
+.watches .newJob { align-self:center; border-radius:18px; }

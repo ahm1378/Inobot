@@ -1,0 +1,20 @@
+.bot-form .bot-preview { gap:16px; padding-block:4px 12px; border-bottom:1px solid var(--line); }
+.bot-preview .avatar.big { width:52px; height:52px; }
+.bot-preview strong { font-size:17px; }
+.bot-choices { margin-bottom:8px; }
+.bot-choices button { font-size:.86rem; padding:4px 9px; }
+.bot-choices button[aria-pressed=true] { color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
+.bot-presets, .bot-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.bot-presets button { justify-content:flex-start; text-align:start; background:var(--bar); padding:10px 12px; }
+.bot-presets button:hover { background:var(--hover); }
+.bot-presets button[aria-pressed=true] { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,var(--page)); }
+.bot-presets small.muted { display:block; font-size:.8rem; }
+.bot-form textarea { resize:vertical; min-height:7em; }
+.bot-help { margin-top:5px; }
+.bot-help small { font-size:.8rem; }
+@media (max-width:440px) {
+  .bot-form .bot-presets { gap:7px; }
+  .bot-presets button { gap:7px; padding:9px 7px; }
+  .bot-presets .avatar { width:26px; height:26px; }
+  .bot-form .bot-fields { grid-template-columns:1fr; }
+}

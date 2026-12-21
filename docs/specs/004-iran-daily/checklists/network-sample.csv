@@ -1,0 +1,1 @@
+case_id,window_tehran,observed_utc,route,egress_country,access_basis,provider,operation,input_fixture,engine_version,transport_status,http_status,semantic_result,expected_fields,observed_fields_redacted,freshness_s,latency_ms,provider_cost,compute_cost,currency,unexpected_effects,evidence_ref

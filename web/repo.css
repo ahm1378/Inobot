@@ -1,0 +1,17 @@
+.repoCard,.repoDraft{overflow-wrap:anywhere;line-height:1.75;text-align:start}
+.repoDraft{
+  max-height:35dvh;overflow:auto;scrollbar-width:thin;margin-bottom:8px;
+  padding:4px 13px 10px;border:1px solid var(--line);border-radius:17px;
+  background:var(--bar);font-size:13px
+}
+.repoDraft .row{gap:7px;flex-wrap:wrap}
+.repoDraft button:not(.icon){font-size:13px;padding:7px 10px;gap:6px}
+.repoDraft span,.repoDraft details{color:var(--quiet);font-size:12px}
+.repoDraft .muted{display:block;margin-block:6px 1px}
+.repoDraft input[type=url]{flex:1 1 235px;font-size:16px;padding:6px 10px}
+.repoDraft details bdi,.repoPaths{font-family:ui-monospace,monospace;font-size:12px}
+.repoDraft summary,.repoCard summary{cursor:pointer;color:var(--text);font-size:13px}
+.repoActions{flex-wrap:wrap}
+.repoActions:empty,.repoDraft [hidden]{display:none}
+.repoActions a{display:inline-flex;align-items:center;gap:7px;color:var(--text);font-weight:550}
+.repoPaths{max-height:160px;overflow:auto;margin-top:6px;padding:8px 11px;background:var(--panel);border-radius:11px}

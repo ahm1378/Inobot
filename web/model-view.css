@@ -1,0 +1,26 @@
+dialog:has(.modelView){width:min(680px,94%)}
+.modelView.stack{gap:12px}
+.modelView .row>svg,.meshPrivacy svg{flex:none;color:var(--accent)}
+.modelView button{font-size:.9rem;gap:7px;min-height:40px}
+.modelView .meshDrop,.meshStage{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line)}
+.modelView .meshDrop{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%),var(--bar);border-style:dashed;border-color:color-mix(in srgb,var(--accent) 48%,var(--line));flex-direction:column;min-height:clamp(245px,42dvh,350px);padding:24px}
+.modelView .meshDrop:hover{border-color:var(--accent)}
+.meshDrop>svg{color:var(--accent);margin-bottom:10px}
+.meshDrop strong{font-size:1.04rem}
+.meshDrop span{display:inline-flex;align-items:center;gap:7px;margin-top:12px;border-radius:12px;background:var(--text);color:var(--page);padding:10px 18px;font-weight:600}
+.meshStage{height:clamp(210px,43dvh,420px);background:radial-gradient(#c3c6ff1a .95px,transparent 1px) center/20px 20px,radial-gradient(ellipse at 48% 35%,#30354d,#13141f 86%);direction:ltr}
+.meshStage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.meshStage canvas:active{cursor:grabbing}
+.meshStage canvas:focus-visible{outline-offset:-3px;border-radius:inherit}
+.meshStage p{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:16px;direction:rtl}
+.meshAxis{pointer-events:none;position:absolute;bottom:7px;left:8px;width:74px;font:600 10px system-ui}
+.meshDragging :is(.meshStage,.meshDrop){outline:2px solid var(--accent);outline-offset:3px}
+.meshTools,.meshStats{justify-content:space-between;flex-wrap:wrap}
+.meshTools .row{gap:4px}
+.meshTools .row button{padding:0;width:40px}
+.meshTools output{width:58px;text-align:center;font:500 .9rem system-ui;font-variant-numeric:tabular-nums}
+.meshStats{display:flex;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bar);font-size:.9rem}
+.meshStats bdi{font:500 .86rem system-ui;font-variant-numeric:tabular-nums}
+.meshPrivacy{display:flex;align-items:baseline;gap:7px;line-height:1.85}
+.meshPrivacy svg{transform:translateY(3px)}
+@media(max-width:440px){.meshAxis{width:56px}.modelView button{padding-inline:10px}.meshTools output{width:50px}.modelView .muted{font-size:.83rem}}

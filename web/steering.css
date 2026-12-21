@@ -1,0 +1,8 @@
+.turn .turn-steering{margin-block:8px;display:grid;gap:8px;min-width:0}
+.turn .turn-steering>button{justify-self:start;padding:6px 12px;border-radius:20px;background:var(--bar);font-size:.9rem}
+.turn .turn-steering>button:hover{background:var(--hover)}
+.turn .turn-steering form{background:var(--bar);gap:10px;min-width:0}
+.turn .turn-steering textarea{background:var(--field);resize:vertical;min-height:84px}
+.turn .turn-steering form .row{flex-wrap:wrap}
+.turn .steering-entry{padding-inline-start:10px;border-inline-start:2px solid var(--edge);margin-block:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn .reply:has(.turn-steering form){width:min(420px,96%)}

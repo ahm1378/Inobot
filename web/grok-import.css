@@ -1,0 +1,9 @@
+.grokImport p{font-size:14px}
+.grokItems{display:grid;max-height:36dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.grokItems label,.grokConfirm{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.grokItems label{padding:10px 3px;border-block-start:1px solid var(--line);font-size:14px}
+.grokImport label input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px}
+.grokItems bdi{margin-inline-start:8px;white-space:pre-wrap}
+.grokItems span[dir=auto]{display:block;margin-top:3px;white-space:pre-wrap}
+.grokItems label:has(input:checked){background:var(--bar)}
+.grokImport input[type=file]{font-size:13px}

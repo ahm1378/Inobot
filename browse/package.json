@@ -1,0 +1,8 @@
+{
+  "name": "hamrah-browse",
+  "version": "1.0.0",
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  },
+  "private": true
+}

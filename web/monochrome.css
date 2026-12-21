@@ -1,0 +1,165 @@
+/* Interface colours only. Desktop frames, models and project previews keep their own palettes. */
+:root,.dark{
+  color-scheme:dark;
+  --page:#000;--bar:#0d0d0d;--panel:#1a1a1a;--hover:#282828;
+  --line:#292929;--edge:#414141;--field:#141414;--raised:#181818;
+  --text:#f7f7f7;--quiet:#acacac;--accent:var(--text);--danger:#fff;
+  --bubble:#242424;--selected:#212121;
+  --shadow:0 12px 40px #0007,0 2px 6px #0003;
+  --input-shadow:0 4px 20px #0004,inset 0 1px #ffffff05
+}
+.light{
+  color-scheme:light;
+  --page:#fff;--bar:#fafafa;--panel:#f2f2f2;--hover:#e9e9e9;
+  --line:#e4e4e4;--edge:#cdcdcd;--field:#fff;--raised:#fff;
+  --text:#131313;--quiet:#606060;--accent:var(--text);--danger:#080808;
+  --bubble:#f0f0f0;--selected:#ebebeb;
+  --shadow:0 12px 40px #00000012,0 2px 6px #00000008;
+  --input-shadow:0 4px 18px #00000009,0 1px 3px #00000005
+}
+:is(.space,.welcome){accent-color:var(--text);color:var(--text)}
+::selection{background:var(--text);color:var(--page)}
+::placeholder{color:var(--quiet);opacity:1}
+:is(.stream,aside,nav,.computer,.modalBody,.projectLog pre,.playbook-items){
+  scrollbar-color:var(--edge) transparent;scrollbar-width:thin
+}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+:is(nav,.pop,.lower) button:focus-visible{outline-offset:-2px}
+button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
+button:not(:disabled):active{opacity:.78}
+button:disabled{opacity:.46}
+button.primary,.send{border-radius:999px;background:var(--text);color:var(--page)}
+button.primary:hover:not(:disabled),.send:hover:not(:disabled){background:var(--text);opacity:.88}
+.danger{font-weight:600}
+button.danger:not(.icon,.ghost){border:1px dashed var(--quiet)}
+.danger[role=alert]{padding-inline-start:10px;border-inline-start:2px solid currentColor}
+.icon:not(:disabled):hover,.ghost:not(:disabled):hover{color:var(--text);background:var(--hover)}
+input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--text)}
+:is(input,textarea,select):focus-visible{outline-offset:1px}
+input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 80px var(--field) inset}
+
+/* Sign-in illustration */
+.welcome{background:var(--page);--accent:var(--text)}
+.sky{
+  color:#fff;border:1px solid #ffffff17;
+  background:radial-gradient(ellipse at 42% 42%,#262626,#101010 58%,#070707)
+}
+.sky canvas{filter:grayscale(1) brightness(1.12)}
+.haze{background:linear-gradient(180deg,transparent 58%,#000b 93%)}
+.brand img{filter:grayscale(1);box-shadow:0 0 0 1px #ffffff25}
+.skyTitle h2,.gate form h1,.hello h1{letter-spacing:-.03em}
+.gate input{background:var(--field);border-color:var(--edge)}
+.gate .primary{border-radius:999px}
+@media(prefers-color-scheme:light){
+  .welcome{
+    color-scheme:light;--text:#131313;--page:#fff;--quiet:#606060;--danger:#080808;
+    --field:#fafafa;--edge:#d0d0d0;--hover:#ededed;--line:#e4e4e4;--panel:#f2f2f2
+  }
+}
+
+/* Assistant list and status indicators */
+.sidebarHead{font-weight:660;font-size:15px}
+.sidebarHead .icon:last-child{border:1px solid var(--edge)}
+.rosterSearch{border-color:var(--line);border-radius:999px;background:var(--field)}
+.rosterSearch input{padding-block:7px}
+nav button{border-radius:14px}
+nav button.selected{background:var(--selected)}
+nav button.selected .navInfo .row{font-weight:680}
+nav button.selected .sub{color:color-mix(in srgb,var(--text) 75%,var(--page))}
+.lower svg,.head>.icon,.railhead>.icon{color:color-mix(in srgb,var(--text) 81%,var(--page))}
+.profile .initial{background:var(--text);color:var(--page);font-weight:600}
+.face .dot,.liveIndicator::before{background:var(--text)}
+.face .dot.waiting{background:var(--bar);border:2px solid var(--text)}
+.face .dot.remote{border-radius:3px}
+.selected .face .dot{box-shadow:0 0 0 2px var(--selected)}
+.head{border-bottom-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.head .botHeading,.head>.icon[aria-pressed=true]{border-radius:999px}
+.head>.icon[aria-pressed=true],.composer .icon:has(svg[color]){background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge)}
+
+/* Chat */
+.hello h1{font-weight:660;text-align:center;text-wrap:balance}
+.hello .ideas{gap:7px}
+.hello .ideas button{
+  background:var(--bar);border-color:var(--line);border-radius:24px;
+  padding-inline:16px;line-height:1.55
+}
+.hello .ideas button:hover{background:var(--panel);border-color:var(--edge)}
+.hello .ideas button svg:first-child{color:var(--text)}
+.hello .ideas button svg:last-child{margin-inline-start:auto}
+.space .bubble{color:var(--text);background:var(--bubble);border-radius:21px}
+.reply .answer{background:transparent;padding:4px 2px;line-height:1.95}
+.answer :not(pre)>code{background:var(--panel);border-radius:5px;padding:.13em .35em}
+.answer pre{background:var(--bar)}
+.answer th{background:var(--panel)}
+.answer a,.muted a,.watch-url a{text-decoration-color:var(--quiet);text-underline-offset:.22em}
+.answer a:hover,.muted a:hover,.watch-url a:hover{text-decoration-color:currentColor}
+.receipt summary:hover,.tools button:hover,.handoff .ghost:hover{color:var(--text)}
+.turn .approval{background:var(--bar);border-color:var(--edge)}
+.turn .approval>.row,.turn .approval .pair{flex-wrap:wrap}
+.approval .pair bdi{min-width:0}
+.turn .approval .pair{gap:4px 10px}
+.artifact-card,.handoff-editor,.voiceSession,.projectCard{background:var(--bar)}
+.space .composer{
+  background:var(--raised);border:1px solid var(--edge);border-radius:26px;
+  box-shadow:var(--input-shadow);transition:border-color .15s,box-shadow .15s
+}
+.space .composer:focus-within{border-color:var(--quiet)}
+.composer .plus{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.composer .pop{background:var(--raised);border-color:var(--line);box-shadow:var(--shadow);border-radius:18px}
+.composer .pop button{border-radius:12px}
+.composer .pop svg{stroke-width:1.75}
+
+/* Dialogs, settings and the computer pane */
+.space dialog{border-color:var(--line);background:var(--page);box-shadow:var(--shadow)}
+.space dialog::backdrop{background:#0008;backdrop-filter:blur(7px)}
+.space dialog header{background:var(--page)}
+.toast{box-shadow:var(--shadow);border-radius:18px}
+.modalBody .panel{background:var(--bar)}
+.modalBody :is(label,form,.panel,.stack) > :is(input:not([type=checkbox],[type=radio]),select,textarea),
+.memory-search input,.computer :is(.schedules,.watches,.hand) :is(input:not([type=checkbox]),select,textarea){
+  background:var(--field);border-color:var(--edge)
+}
+.playbook-search,.artifact-search{background:var(--field);border-color:var(--edge)}
+.bot-choices button[aria-pressed=true]{background:var(--text);color:var(--page);border-color:var(--text)}
+.bot-presets button[aria-pressed=true]{background:var(--selected)}
+.computer{background:var(--bar)}
+.screenTabs select,.address{background:var(--field);border-color:var(--edge)}
+.rosterSearch:focus-within,.address:focus-within{border-color:var(--quiet)}
+.address input:focus-visible{outline:none}
+.address:has(input:focus-visible),.rosterSearch:has(input:focus-visible){outline:2px solid var(--text);outline-offset:1px}
+.liveIndicator{gap:8px}
+.liveIndicator::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
+.glass{outline:1px solid var(--line);outline-offset:-1px}
+.viewer.enlarged .glass{background:#101010}
+.computer .viewTools button[aria-pressed=true]{background:var(--text);color:var(--page)}
+.hand .quick button{border-radius:10px}
+.personalDesktop .privateTyping{background:var(--page);border-color:var(--edge)}
+.computer :is(.job,.watch-item){background:var(--panel)}
+.meshStage{
+  background:radial-gradient(#ffffff1a .95px,transparent 1px) center/20px 20px,
+    radial-gradient(ellipse at 48% 35%,#353535,#131313 86%)
+}
+.meshAxis line{stroke:#eee}
+.meshAxis text{fill:#fff}
+
+@media(max-width:760px){
+  .space .bubble{border-radius:18px}
+  .hello .ideas{gap:5px}
+  .hello .ideas button{padding-inline:13px}
+  .turn .tools{opacity:1}
+  .computer .viewTools button{line-height:1.55}
+  .space dialog:not(.projectPreview){border-radius:21px}
+  .modalBody .panel{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .space button,.space .composer,.turn .tools{transition:none}
+  .pulse span{animation:none}
+}
+
+.followTask{margin:0 auto 8px;padding:5px 12px;font-size:13px;border-radius:20px;max-width:100%}
+.pastChats .line{direction:rtl;text-align:right;gap:12px}
+.pastChats .line span{display:grid;min-width:0;gap:4px}
+.pastChats .line bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head .botHeading{min-width:0}
+.head .botHeading .avatar,.head .botHeading svg,.head>.icon{flex-shrink:0}
+@media(max-width:480px){.head{gap:2px}.head>.icon{width:32px}.head .botHeading{gap:5px;padding-inline:3px}}

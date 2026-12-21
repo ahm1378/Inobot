@@ -1,0 +1,15 @@
+FROM hamrah-forge:1
+USER root
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git python-is-python3 python3-venv python3-pytest python3-setuptools python3-pip python3-wheel python3-dateutil python3-babel python3-tz \
+    && rm -rf /var/lib/apt/lists/* \
+    && node -e "if(typeof process.execve!=='function')process.exit(1)"
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential golang-go default-jdk-headless ruby php-cli rustc cargo node-typescript sqlite3 python3-yaml python3-requests \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /env && chown 1000:1000 /env
+ENV HAMRAH_REPO=1
+WORKDIR /opt/worker
+COPY repo-run.mjs ./
+USER node
+ENTRYPOINT ["node","repo-run.mjs"]
+CMD []

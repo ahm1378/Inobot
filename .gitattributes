@@ -1,0 +1,7 @@
+*.csv whitespace=cr-at-eol
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+*.webp binary
+*.png binary
+*.woff2 binary
